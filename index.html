@@ -150,7 +150,6 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 #ficha{padding:18px 2px 0;min-height:210px}#ficha .tema{font-weight:600;color:var(--azul);font-size:18px;line-height:1.3;margin-bottom:8px}#ficha ul{margin:10px 0 0;padding-left:20px}
 .programas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
 .pronto{display:flex;align-items:center;gap:20px;padding:26px 30px;border-radius:10px;background:#d5dade;color:#47525c}.pronto i{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#47525c;color:#d5dade}.pronto i svg{width:26px}.pronto b{display:block;font-size:21px;line-height:1.3}
-.lineas{margin:0;border-top:1px solid var(--linea)}.lineas>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:12px 40px;padding:24px 0;border-bottom:1px solid var(--linea)}.lineas dt{font-size:20px;line-height:1.3;font-weight:700;color:var(--rojo)}.lineas dd{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
 .programa{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--azul);color:#fff;text-decoration:none}
 .programa:hover{background:var(--noche)}
 .programa img{width:100%;height:220px;object-fit:cover;background:var(--celeste)}
@@ -204,7 +203,7 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 .salir{padding:0 12px;font-size:15px}
 .barra{flex-wrap:wrap}
 #banco .cabeza{flex-direction:column;align-items:flex-start}#banco .cabeza h1{flex:none;width:100%;padding:18px 0 0;border:0;border-top:1.5px solid #ffffff80}
-.con-sello,.lineas>div,.lineas dd,.mundo,.prosa,.tarjetas,.tarjetas.dos{grid-template-columns:minmax(0,1fr)}
+.con-sello,.mundo,.prosa,.tarjetas,.tarjetas.dos{grid-template-columns:minmax(0,1fr)}
 .con-sello>svg{max-width:210px}.unidad{grid-template-columns:minmax(0,1fr)}.unidad svg{max-width:210px}
 .pasos{grid-template-columns:minmax(0,1fr);gap:22px}.pasos li{padding:0 0 0 60px;min-height:42px}.pasos li:not(:last-child)::after{left:20px;right:auto;top:42px;bottom:-22px;border-top:0;border-left:2px solid var(--dorado)}
 #ficha{min-height:0}.portada{flex-direction:column;align-items:stretch;min-height:0}.portada img{position:static;height:210px}
@@ -431,7 +430,6 @@ function verArea(a,c){
     ${d.unidad?`<section class="tramo"><div class="unidad"><svg viewBox="0 0 166 63.5" role="img" aria-label="${esc(d.unidad.nombre)}"><use href="#s-innova"/></svg><div>${d.unidad.parrafos.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div></section>`:''}
     ${d.aliados?.length?`<section class="tramo aliados"><div class="ag"><img data-archivo="aliados-globales.png" width="560" height="202" alt="Aliados Globales Córdoba"><h2>${d.aliados.every(x=>x.estado==='activo')?'Aliados del área':'Aliados y socios potenciales del área'}</h2></div>
       <div class="mundo"><svg id="mapa" role="group" aria-label="Mapa de aliados"></svg><div class="panel"><div class="lista-al" role="group" aria-label="Elegí un aliado">${d.aliados.map((x,i)=>`<button type="button" class="al ${x.estado==='activo'?'act':'pot'}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(x.nombre)}, ${esc(x.pais)}</b>${esc(x.etiqueta||(x.estado==='activo'?'Aliado con trabajo en curso':'Socio potencial'))}</span></button>`).join('')}</div><div id="ficha" aria-live="polite"></div></div></div></section>`:''}
-    ${d.lineas?`<section class="tramo"><h2>${esc(d.lineas.titulo)}</h2><dl class="lineas">${d.lineas.grupos.map(g=>`<div><dt>${esc(g.ambito)}</dt><dd>${g.items.map(x=>`<div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join('')}</dd></div>`).join('')}</dl></section>`:''}
     <section class="tramo"><h2>Programas y proyectos</h2>${progs.length?'':`<div class="pronto"><i>${candado}</i><p><b>Próximamente</b>Los programas y proyectos de esta área se van a sumar más adelante.</p></div>`}<div class="programas">${progs.map(p=>`<a class="programa" href="#programa-${esc(p.id)}">${p.datos.imagen?`<img data-archivo="${esc(p.datos.imagen)}" alt="">`:''}<div><h3>${esc(p.nombre)}</h3><p>${esc(p.datos.resumen)}</p><span>Ver programa<i>${flecha}</i></span></div></a>`).join('')}</div></section>
     ${d.documentos?.length?`<section class="tramo"><h2>Documentos</h2>${PARTES.documentos({items:d.documentos})}</section>`:''}
     ${d.fuentes?.length?`<section class="tramo">${fuentes(d.fuentes)}</section>`:''}`;
