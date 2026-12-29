@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Banco de Proyectos y Programas</title>
+<style>
+@@FONTS@@
+:root{color-scheme:light;--azul:#00457f;--noche:#00335f;--celeste:#6caee5;--celeste2:#4795d6;--rojo:#bc1734;--rojo2:#9a182b;--dorado:#cfa55b;--tinta:#14283c;--gris:#51647a;--linea:#cbd6e2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.55 Poppins,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+img,svg{display:block;max-width:100%}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--celeste2);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Ingreso */
+#ingreso{min-height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.afiche{position:relative;overflow:hidden;background:var(--azul);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(28px,4.5vw,72px)}
+.afiche .simbolo{position:absolute;height:88%;width:auto;max-width:none;aspect-ratio:290/272;right:-16%;top:-14%}
+.afiche>div{position:relative}
+.afiche h1{font-size:clamp(32px,3.7vw,54px);font-weight:700;max-width:12em}
+.afiche p{margin-top:14px;font-size:clamp(16px,1.3vw,19px);max-width:30em}
+.puerta{display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:clamp(24px,4vw,56px)}
+.puerta>*{width:100%;max-width:460px;margin-inline:auto}
+.puerta h2{font-size:30px;font-weight:700;color:var(--azul);margin-bottom:24px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.campo{margin-bottom:18px;position:relative}
+.campo input{width:100%;height:52px;padding:0 14px;border:1.5px solid #8499ae;border-radius:8px;background:#fff;color:var(--tinta)}
+.campo input:focus{outline:3px solid var(--celeste);outline-offset:0;border-color:var(--azul)}
+.campo input[aria-invalid=true]{border-color:var(--rojo)}
+#clave{padding-right:96px}
+#ver{position:absolute;right:4px;bottom:4px;height:44px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--azul);font-weight:500;font-size:15px}
+.entrar{width:100%;height:54px;border:0;border-radius:8px;background:var(--azul);color:#fff;font-weight:600;font-size:17px}
+.entrar:hover{background:var(--noche)}
+.entrar:disabled{opacity:.7;cursor:progress}
+#error{color:var(--rojo2);font-weight:500;margin:0 0 16px}
+.nota{margin-top:20px;color:var(--gris);font-size:15px}
+.puerta .paic{width:210px;margin-inline:auto auto}
+.puerta footer{display:flex}
+
+/* Interior */
+#interior{min-height:100%;display:flex;flex-direction:column}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;padding:16px clamp(16px,4vw,56px)}
+.barra .logo{width:min(560px,58vw)}
+.salir{height:44px;padding:0 20px;border:1.5px solid var(--azul);border-radius:8px;background:#fff;color:var(--azul);font-weight:600;flex:none}
+.salir:hover{background:var(--azul);color:#fff}
+.titulo{display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--azul);color:#fff;padding:clamp(24px,3.4vw,44px) clamp(16px,4vw,56px)}
+.titulo h1{font-size:clamp(28px,3.4vw,46px);font-weight:700}
+.titulo p{margin-top:8px;font-size:17px}
+.titulo svg{width:clamp(76px,9vw,124px);flex:none}
+.actores{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.actor{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:20px;min-height:400px;padding:clamp(24px,3vw,44px);text-decoration:none;color:var(--t);background:var(--f);transition:background .18s}
+.actor:hover{background:var(--h)}
+.actor:focus-visible{outline:4px solid #fff;outline-offset:-10px}
+.actor svg{place-self:center;width:100%;max-height:300px}
+.actor .ico{max-width:250px}
+.actor .gob{max-width:330px}
+.actor span{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;font-size:clamp(21px,1.9vw,28px);font-weight:700;line-height:1.15;min-height:2.3em}
+.actor i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--t);color:var(--f);display:grid;place-items:center;transition:transform .18s}
+.actor i svg{width:22px}
+.actor:hover i{transform:translateX(6px)}
+.actor em{font-style:normal}.actor small{display:block;margin-top:4px;font-size:16px;font-weight:500}
+.cerrado{--f:#d5dade;--h:#d5dade;--t:#47525c;cursor:not-allowed}
+.cerrado>svg{filter:grayscale(1);opacity:.45}
+.f-gobierno{--f:#00457f;--h:#00335f;--t:#fff}
+.f-osc{--f:#cfa55b;--h:#dab573;--t:#00335f}
+.f-clusters{--f:#bc1734;--h:#9a182b;--t:#fff}
+#inicio{flex:1;display:flex;flex-direction:column}
+#inicio .titulo{background:#fff;color:var(--azul);border-top:1px solid var(--linea)}
+
+/* Usuarios */
+.menu{display:flex;gap:10px;flex:none}
+a.salir{display:inline-flex;align-items:center;text-decoration:none}
+#usuarios .titulo{background:var(--azul);color:#fff;border:0}
+.cuenta{display:flex;flex-wrap:wrap;align-items:flex-start;gap:48px clamp(32px,5vw,80px);padding:clamp(28px,4vw,56px) clamp(16px,4vw,56px)}
+#gestion{flex:1.4 1 420px}
+.lado{flex:1 1 320px;max-width:460px;display:grid;gap:48px}
+.cuenta h2{font-size:24px;color:var(--azul);margin-bottom:18px}
+#lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
+#lista li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 0;border-bottom:1px solid var(--linea)}
+#lista li>div:first-child{flex:1 1 220px}
+#lista b,#lista span{display:block;overflow-wrap:anywhere}
+#lista b{font-weight:600}
+#lista span{color:var(--gris);font-size:15px}
+#lista .baja b{text-decoration:line-through}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.acciones .salir{padding:0 14px;font-size:15px}
+.cambio{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.cambio label{grid-column:1/-1}
+.cambio input{height:48px;padding:0 14px;border:1.5px solid #8499ae;border-radius:8px}
+.cambio .entrar{width:auto;height:48px;padding:0 20px}
+.campo small{display:block;margin-top:6px;font-size:14px;color:var(--gris)}
+.tilde{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:12px}
+.tilde input{width:20px;height:20px;accent-color:var(--azul);flex:none}
+.aviso{margin:12px 0;font-weight:500;color:var(--azul)}
+.aviso:empty{display:none}
+.aviso.mal{color:var(--rojo2)}
+
+/* Banco abierto */
+#banco{flex:1;display:flex;flex-direction:column}
+#banco .titulo{background:var(--f);color:var(--t)}
+#banco .titulo .gob{width:clamp(110px,15vw,200px)}
+#banco .cabeza{justify-content:flex-start;gap:clamp(20px,4vw,56px)}
+#banco .cabeza h1{flex:0 1 620px;padding-left:clamp(20px,4vw,56px);border-left:1.5px solid #ffffff80}
+.marca,#banco .titulo .marca{display:block;width:100%}
+.tramo{padding:clamp(28px,3.6vw,52px) clamp(16px,4vw,56px) 0}
+.tramo:last-child{padding-bottom:clamp(40px,5vw,72px)}
+.tramo h2{font-size:clamp(24px,2.2vw,30px);color:var(--azul);margin-bottom:20px}
+h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
+.prosa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 48px}
+.prosa p{font-size:17px}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px}
+.area{display:flex;flex-direction:column;justify-content:space-between;gap:36px;min-height:210px;padding:30px;border-radius:10px;background:var(--azul);color:#fff;text-decoration:none}
+.area:hover{background:var(--noche)}
+.area b.marca{font-size:22px;line-height:1.25}
+.area span,.programa span{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.area i,.programa i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--azul);flex:none}
+.area i svg,.programa i svg{width:20px}
+.ag{display:flex;flex-wrap:wrap;align-items:center;gap:14px 36px;margin-bottom:18px}
+.ag img{width:230px;height:auto}.ag h2{margin:0}
+.mundo{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:center}
+#mapa{width:100%;height:auto}
+#mapa text{font-family:inherit;font-weight:600;fill:var(--noche);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.arco{fill:none;stroke:var(--celeste2);opacity:.55}.arco.on{stroke:var(--azul);opacity:1}
+.pin{cursor:pointer}
+.pin.act circle{fill:var(--rojo);stroke:var(--rojo)}.pin.pot circle{fill:#fff;stroke:#b5862f}.pin.pot.on circle{fill:var(--dorado)}
+.lista-al{display:grid;gap:8px}
+.al{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 14px;text-align:left;border:1.5px solid var(--linea);border-radius:8px;background:#fff;color:var(--gris);font-size:15px;line-height:1.35}
+.al b{display:block;font-size:16px;font-weight:600;color:var(--azul)}
+.al:hover{border-color:var(--celeste2)}.al[aria-pressed=true]{border-color:var(--azul);background:#e6f0fa;color:var(--tinta)}
+.al i{flex:none;width:14px;height:14px;border-radius:50%;border:3px solid var(--rojo);background:var(--rojo)}.al.pot i{border-color:#b5862f;background:#fff}
+#ficha{padding:18px 2px 0;min-height:210px}#ficha .tema{font-weight:600;color:var(--azul);font-size:18px;line-height:1.3;margin-bottom:8px}#ficha ul{margin:10px 0 0;padding-left:20px}
+.programas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.programa{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--azul);color:#fff;text-decoration:none}
+.programa:hover{background:var(--noche)}
+.programa img{width:100%;height:220px;object-fit:cover;background:var(--celeste)}
+.programa div{flex:1;display:flex;flex-direction:column;padding:24px 26px}
+.programa h3{color:#fff;font-size:23px}.programa p{margin-bottom:22px}.programa span{margin-top:auto}
+.portada{position:relative;display:flex;align-items:flex-end;min-height:clamp(320px,46vh,460px);background:var(--azul);overflow:hidden}
+.portada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.portada div{position:relative;background:var(--azul);color:#fff;padding:clamp(22px,2.6vw,38px) clamp(20px,3vw,44px) clamp(22px,2.6vw,38px) clamp(16px,4vw,56px);width:min(100%,760px)}
+.portada h1{font-size:clamp(28px,3.2vw,44px)}.portada p{margin-top:12px;font-size:17px}
+.cifras{display:flex;flex-wrap:wrap;gap:24px 56px}.cifras p{flex:1 1 280px;max-width:30em}
+.cifras b{display:block;font-size:clamp(32px,3.6vw,48px);line-height:1.1;font-weight:700;color:var(--rojo);margin-bottom:8px}
+.tarjetas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.tarjetas.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tarjetas>div{padding:22px 24px;border-radius:10px;background:#e6f0fa}
+.t-potencial{margin-top:clamp(32px,4vw,56px);padding-bottom:clamp(28px,3.6vw,52px);background:var(--azul)}
+.t-potencial h2{color:#fff}.t-potencial .tarjetas>div{background:#fff}.t-potencial .pie{margin-top:16px;color:#fff;font-size:15px}
+.pasos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.pasos li{counter-increment:p;position:relative;padding-top:58px}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:0;z-index:1;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--dorado);color:var(--noche);font-weight:700;font-size:18px}
+.pasos li:not(:last-child)::after{content:"";position:absolute;left:42px;right:-20px;top:20px;border-top:2px solid var(--dorado)}
+.fichas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.fichas li{padding:10px 18px;border:1.5px solid var(--azul);border-radius:8px;color:var(--azul);font-weight:500}
+.socios{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:20px}
+.socios li{flex:0 1 280px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:140px;padding:22px 26px;border:1.5px solid var(--linea);border-radius:10px;font-size:15px;line-height:1.4;color:var(--gris)}
+.socios img{height:72px;width:auto;object-fit:contain;object-position:left;max-width:100%}.socios b{font-size:17px;line-height:1.3;color:var(--azul)}
+.docs{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
+.docs li{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 0;border-bottom:1px solid var(--linea)}
+.docs svg{width:36px;color:var(--rojo);flex:none}.docs span{flex:1 1 200px;color:var(--gris);font-size:15px}.docs b{display:block;font-size:17px;color:var(--azul);font-weight:600;line-height:1.35}
+.docs .entrar{width:auto;height:46px;padding:0 22px;font-size:16px}
+.fuentes{margin-top:28px;font-size:15px}.tramo>.fuentes:first-child{margin-top:0}.fuentes summary{cursor:pointer;font-weight:600;color:var(--azul);min-height:44px;display:list-item;padding:10px 0}.fuentes ul{margin:0;padding-left:20px}.fuentes li{margin:6px 0}.fuentes a{color:var(--azul)}
+.rutas{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;padding:8px clamp(16px,4vw,56px);border-bottom:1px solid var(--linea)}
+.rutas a{display:inline-flex;align-items:center;min-height:44px;border-radius:4px;color:var(--azul);text-decoration:none;font-weight:500}
+.rutas a:hover{text-decoration:underline}
+.rutas a+a::before,.rutas span::before{content:'›';margin-right:14px;color:var(--gris)}
+.rutas span{color:var(--gris)}
+.vacio{padding:clamp(36px,6vw,80px) clamp(16px,4vw,56px)}
+.vacio h2{font-size:26px;color:var(--azul)}
+.vacio p{margin-top:10px;max-width:36em;color:var(--gris)}
+
+@media(max-width:860px){
+#ingreso{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+.afiche{min-height:330px;padding:24px 20px}
+.afiche .simbolo{height:280px;right:-60px;top:-64px}
+.afiche h1{font-size:31px}
+.puerta{padding:28px 20px}
+}
+@media(max-width:760px){
+.actores{grid-template-columns:minmax(0,1fr)}
+.actor{min-height:0;grid-template-columns:minmax(0,120px) minmax(0,1fr);grid-template-rows:minmax(150px,1fr);align-items:center;gap:20px;padding:20px}
+.actor span{align-items:center;font-size:20px;min-height:0}
+.barra{padding-block:12px}
+.barra .logo{width:min(560px,66vw)}
+.salir{padding:0 12px;font-size:15px}
+.barra{flex-wrap:wrap}
+#banco .cabeza{flex-direction:column;align-items:flex-start}#banco .cabeza h1{flex:none;width:100%;padding:18px 0 0;border:0;border-top:1.5px solid #ffffff80}
+.mundo,.prosa,.tarjetas,.tarjetas.dos{grid-template-columns:minmax(0,1fr)}
+.pasos{grid-template-columns:minmax(0,1fr);gap:22px}.pasos li{padding:0 0 0 60px;min-height:42px}.pasos li:not(:last-child)::after{left:20px;right:auto;top:42px;bottom:-22px;border-top:0;border-left:2px solid var(--dorado)}
+#ficha{min-height:0}.portada{flex-direction:column;align-items:stretch;min-height:0}.portada img{position:static;height:210px}
+.barra .logo{width:min(560px,100%)}
+.menu{width:100%;justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-paic" viewBox="0 0 290 272"><path fill="#bc1734" d="@@red@@"/><path fill="#9a182b" d="@@dred@@"/><path fill="#6caee5" d="@@sky@@"/><path fill="#4795d6" d="@@dsky@@"/><path fill="#cfa55b" d="@@gold@@"/></symbol>
+<g id="s-gobierno"><path fill="#fff" fill-rule="evenodd" d="@@gob@@"/></g>
+<g id="s-osc"><g id="ronda"></g></g>
+<g id="s-clusters"><g id="panal"></g></g>
+<g id="s-ambiente"><path fill="#fff" fill-rule="evenodd" d="@@ambiente@@"/></g>
+<path id="s-mundo" d="@@mundo@@"/>
+<symbol id="s-flecha" viewBox="0 0 24 24"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<main id="ingreso">
+  <section class="afiche">
+    <svg class="simbolo" viewBox="0 0 290 272" aria-hidden="true"><use href="#s-paic"/></svg>
+    <div><h1>Banco de Proyectos y Programas</h1><p>Provincia de Córdoba</p></div>
+  </section>
+  <section class="puerta">
+    <img src="@@LOGO@@" width="1200" height="144" style="height:auto" alt="Subsecretaría de Relaciones Internacionales, Ministerio de Economía. Córdoba, Gobierno de la Provincia. Hacer para crecer">
+    <form id="form" novalidate>
+      <h2>Ingresar</h2>
+      <div class="campo"><label for="usuario">Usuario</label><input id="usuario" name="username" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@ejemplo.com" aria-describedby="error"></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" name="password" type="password" autocomplete="current-password" aria-describedby="error"><button type="button" id="ver" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button></div>
+      <p id="error" role="alert" hidden></p>
+      <button class="entrar" id="entrar">Ingresar</button>
+      <p class="nota">¿No tenés usuario? Pedilo a la Subsecretaría de Relaciones Internacionales.</p>
+    </form>
+    <footer><img class="paic" src="@@PAIC@@" width="480" height="168" style="height:auto" alt="Plan de Acción Internacional Córdoba"></footer>
+  </section>
+</main>
+
+<div id="interior" hidden>
+  <header class="barra">
+    <img class="logo" src="@@LOGO@@" width="1200" height="144" style="height:auto" alt="Subsecretaría de Relaciones Internacionales. Córdoba, Gobierno de la Provincia. Hacer para crecer">
+    <div class="menu"><a class="salir" id="ir-usuarios" href="#usuarios">Usuarios</a><button class="salir" id="salir">Salir</button></div>
+  </header>
+  <main id="inicio">
+    <div class="titulo"><div><h1 tabindex="-1">Banco de Proyectos y Programas</h1><p>Elegí el banco al que querés entrar.</p></div><svg viewBox="0 0 290 272" aria-hidden="true"><use href="#s-paic"/></svg></div>
+    <nav class="actores" id="actores" aria-label="Bancos de proyectos"></nav>
+  </main>
+  <main id="banco" hidden></main>
+  <main id="usuarios" hidden>
+    <div class="titulo"><div><h1 id="u-titulo" tabindex="-1">Usuarios</h1><p id="u-quien"></p></div></div>
+    <nav class="rutas"><a href="#inicio">Volver a los bancos</a></nav>
+    <div class="cuenta">
+      <div id="gestion">
+        <h2>Personas con acceso</h2>
+        <p id="a-lista" class="aviso" role="status"></p>
+        <ul id="lista"></ul>
+      </div>
+      <div class="lado">
+        <form id="alta" novalidate>
+          <h2>Dar de alta un usuario</h2>
+          <div class="campo"><label for="n-nombre">Nombre y apellido</label><input id="n-nombre" autocomplete="off"></div>
+          <div class="campo"><label for="n-email">Correo electrónico</label><input id="n-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+          <div class="campo"><label for="n-clave">Contraseña inicial</label><input id="n-clave" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="n-ayuda"><small id="n-ayuda">Al menos 10 caracteres. La persona puede cambiarla después de ingresar.</small></div>
+          <label class="tilde"><input id="n-admin" type="checkbox"> También puede administrar usuarios</label>
+          <button class="entrar" id="n-ok">Dar de alta</button>
+          <p id="a-alta" class="aviso" role="status"></p>
+        </form>
+        <form id="propia" novalidate>
+          <h2>Cambiar mi contraseña</h2>
+          <div class="campo"><label for="p-clave">Contraseña nueva</label><input id="p-clave" type="password" autocomplete="new-password"></div>
+          <div class="campo"><label for="p-otra">Repetila</label><input id="p-otra" type="password" autocomplete="new-password"></div>
+          <button class="entrar" id="p-ok">Guardar</button>
+          <p id="a-propia" class="aviso" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* Bancos. Las secciones internas de cada uno se agregan acá en la próxima etapa. */
+const BANCOS=[
+  {id:'gobierno',nombre:'Gobierno de la Provincia de Córdoba',corto:'Gobierno',clase:'gob',caja:'92 88 319 220'},
+  {id:'osc',nombre:'Organizaciones de la Sociedad Civil',corto:'Sociedad Civil',bloqueado:true,clase:'ico',caja:'-80 -80 160 160'},
+  {id:'clusters',nombre:'Clústers',corto:'Clústers',bloqueado:true,clase:'ico',caja:'-80 -80 160 160'}
+];
+
+/* Símbolos: ronda de personas (OSC) y panal de empresas conectadas (clústers) */
+$('ronda').innerHTML=[0,1,2,3,4].map(i=>{const c=i%2?'#fff':'#00335f';return `<g transform="rotate(${i*72})"><circle cy="-59" r="12.5" fill="${i==4?'#bc1734':c}"/><path d="M-14.6 -32.9A36 36 0 0 1 14.6 -32.9" fill="none" stroke="${i==4?'#bc1734':c}" stroke-width="12" stroke-linecap="round"/></g>`}).join('');
+const hex=(x,y,r)=>'M'+[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k+Math.PI/6;return (x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1)}).join('L')+'z';
+const pos=[0,1,2,3,4,5].map(k=>[47*Math.cos(Math.PI/3*k),47*Math.sin(Math.PI/3*k)]);
+$('panal').innerHTML=pos.map(p=>`<path d="M0 0L${p[0].toFixed(1)} ${p[1].toFixed(1)}" stroke="#fff" stroke-width="5"/>`).join('')
+  +pos.map((p,k)=>`<path d="${hex(p[0],p[1],20)}" fill="${['#fff','#6caee5','#fff','#cfa55b','#fff','#6caee5'][k]}" stroke-linejoin="round"/>`).join('')
+  +`<path d="${hex(0,0,20)}" fill="#fff"/>`;
+
+const dibujo=b=>`<svg class="${b.clase}" viewBox="${b.caja}" aria-hidden="true"><use href="#s-${b.id}"/></svg>`;
+const candado='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5V7.5a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="2" fill="currentColor"/></svg>',flecha='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-flecha"/></svg>';
+$('actores').innerHTML=BANCOS.map(b=>b.bloqueado
+  ?`<div class="actor cerrado">${dibujo(b)}<span><em>${b.nombre}<small>Próximamente</small></em><i>${candado}</i></span></div>`
+  :`<a class="actor f-${b.id}" href="#${b.id}">${dibujo(b)}<span><em>${b.nombre}</em><i>${flecha}</i></span></a>`).join('');
+
+/* Acceso real con Supabase (la misma base del radar). La clave publicable puede estar a la vista:
+   los permisos los controlan la base (tabla banco_usuarios) y la función banco-usuarios. */
+const URL_BASE='https://mkagnkpipgcuhxwqkcfd.supabase.co',CLAVE_PUBLICA='sb_publishable_d4vlBmzCSd0zTwA2uC1TSA_SGcjMI9C',GUARDA='banco-sesion';
+let sesion=null,perfil=null,renovando=null;
+class Aviso extends Error{}
+const guardar=s=>{sesion=s;try{s?sessionStorage.setItem(GUARDA,JSON.stringify(s)):sessionStorage.removeItem(GUARDA)}catch{}};
+async function pedir(ruta,{metodo='GET',cuerpo,token}={}){
+  let q;
+  try{q=await fetch(URL_BASE+ruta,{method:metodo,signal:AbortSignal.timeout(20000),headers:{apikey:CLAVE_PUBLICA,...(token&&{Authorization:'Bearer '+token}),...(cuerpo&&{'Content-Type':'application/json'})},body:cuerpo&&JSON.stringify(cuerpo)})}
+  catch{throw new Aviso('No hay conexión con el servidor. Revisá internet y probá de nuevo.')}
+  return {ok:q.ok,estado:q.status,datos:await q.json().catch(()=>null)};
+}
+const deRespuesta=d=>({acceso:d.access_token,renueva:d.refresh_token,vence:Date.now()+d.expires_in*1000,id:d.user.id});
+function renovar(){
+  return renovando??=(async()=>{
+    const s=sesion,q=await pedir('/auth/v1/token?grant_type=refresh_token',{metodo:'POST',cuerpo:{refresh_token:s.renueva}});
+    if(sesion!==s)throw new Aviso('La sesión se cerró.');
+    if(q.ok)return guardar(deRespuesta(q.datos));
+    if(q.estado>=500||q.estado===429)throw new Aviso('El servidor no respondió. Probá de nuevo en un momento.');
+    acceso.olvidar();mostrar();error('Tu sesión venció. Ingresá de nuevo.');throw new Aviso('Tu sesión venció.');
+  })().finally(()=>renovando=null);
+}
+async function conSesion(ruta,op){
+  if(!sesion)throw new Aviso('Tu sesión venció.');
+  if(sesion.vence-Date.now()<60000)await renovar();
+  return pedir(ruta,{...op,token:sesion.acceso});
+}
+async function traerPerfil(){
+  const q=await conSesion('/rest/v1/banco_usuarios?select=email,nombre,rol,activo&user_id=eq.'+sesion.id);
+  if(!q.ok)throw new Aviso('No se pudo verificar tu acceso. Probá de nuevo en un momento.');
+  if(!q.datos[0]?.activo){await acceso.salir();throw new Aviso('Tu usuario no está habilitado para entrar al banco. Consultá con la Subsecretaría.')}
+  perfil=q.datos[0];
+}
+const acceso={
+  async entrar(usuario,clave){
+    const q=await pedir('/auth/v1/token?grant_type=password',{metodo:'POST',cuerpo:{email:usuario.trim().toLowerCase(),password:clave}});
+    if(!q.ok){
+      const c=q.datos?.error_code;
+      if(c==='invalid_credentials'||c==='validation_failed')return false;
+      if(c==='user_banned')throw new Aviso('Tu usuario está desactivado. Consultá con la Subsecretaría.');
+      if(q.estado===429)throw new Aviso('Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.');
+      throw new Aviso('El servidor no respondió. Probá de nuevo en un momento.');
+    }
+    guardar(deRespuesta(q.datos));
+    try{await traerPerfil()}catch(e){acceso.olvidar();throw e}
+    return true;
+  },
+  activa:()=>!!perfil,
+  olvidar(){guardar(null);perfil=null},
+  async salir(){const t=sesion?.acceso;acceso.olvidar();if(t)await pedir('/auth/v1/logout?scope=local',{metodo:'POST',token:t}).catch(()=>{})}
+};
+async function admin(cuerpo){
+  const q=await conSesion('/functions/v1/banco-usuarios',{metodo:'POST',cuerpo});
+  if(!q.ok)throw new Aviso(q.datos?.error||'No se pudo completar. Probá de nuevo.');
+  return q.datos;
+}
+const MIN=10;
+
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const enlace=u=>/^https:\/\//.test(u)?esc(u):'#';
+const migas=(...p)=>`<nav class="rutas" aria-label="Dónde estás"><a href="#inicio">Inicio</a>${p.map(([t,h])=>h?`<a href="#${h}">${esc(t)}</a>`:`<span aria-current="page">${esc(t)}</span>`).join('')}</nav>`;
+const TITULO='Banco de Proyectos y Programas';
+let turno=0;
+
+function mostrar(foco){
+  const dentro=acceso.activa(),ruta=location.hash.slice(1),cuenta=ruta==='usuarios',abre=/^(gobierno|area-|programa-)/.test(ruta),n=++turno;
+  $('ingreso').hidden=dentro;$('interior').hidden=!dentro;document.title=TITULO;
+  if(!dentro){$('banco').textContent='';contenido=null;return}
+  $('inicio').hidden=abre||cuenta;$('banco').hidden=!abre;$('usuarios').hidden=!cuenta;
+  $('ir-usuarios').textContent=perfil.rol==='admin'?'Usuarios':'Mi cuenta';
+  if(cuenta){document.title=$('ir-usuarios').textContent+' | '+TITULO;abrirCuenta()}
+  if(abre)abrir(ruta,n,foco);
+  scrollTo(0,0);
+  if(foco&&!abre)$(cuenta?'usuarios':'inicio').querySelector('h1').focus({preventScroll:true});
+}
+
+/* Contenido: vive en la base, solo lo leen usuarios activos */
+let contenido=null;
+async function traer(){
+  if(contenido)return contenido;
+  const [a,p]=await Promise.all(['banco_areas','banco_programas'].map(t=>conSesion('/rest/v1/'+t+'?select=*&order=orden')));
+  if(!a.ok||!p.ok)throw new Aviso('No se pudo cargar el contenido. Probá de nuevo en un momento.');
+  return contenido={areas:a.datos,programas:p.datos};
+}
+async function abrir(ruta,n,foco){
+  const caja=$('banco');
+  if(!contenido)caja.innerHTML='<p class="vacio">Cargando…</p>';
+  let c;
+  try{c=await traer()}catch(x){if(n===turno&&acceso.activa())caja.innerHTML=`<section class="vacio"><h2>No se pudo abrir la sección</h2><p>${esc(texto(x))}</p></section>`;return}
+  if(n!==turno)return;
+  const area=c.areas.find(a=>'area-'+a.id===ruta),prog=c.programas.find(p=>'programa-'+p.id===ruta);
+  if(ruta==='gobierno')verGobierno(c);
+  else if(area)verArea(area,c);
+  else if(prog)verPrograma(prog,c.areas.find(a=>a.id===prog.area_id));
+  else{location.replace('#gobierno');return}
+  document.title=(area||prog||BANCOS[0]).nombre+' | '+TITULO;
+  firmar(caja);
+  if(foco)caja.querySelector('h1').focus({preventScroll:true});
+}
+const marca=a=>a.datos.logo==='ambiente'?`<svg class="marca" viewBox="0 0 283 52" aria-hidden="true"><use href="#s-ambiente"/></svg>`:`<b class="marca">${esc(a.nombre)}</b>`;
+function verGobierno(c){
+  $('banco').innerHTML=`<div class="titulo f-gobierno"><h1 tabindex="-1">Gobierno de la Provincia de Córdoba</h1>${dibujo(BANCOS[0])}</div>
+    ${migas(['Gobierno'])}
+    <section class="tramo"><h2>Áreas de gobierno</h2><div class="areas">${c.areas.filter(a=>a.banco==='gobierno').map(a=>{const k=c.programas.filter(p=>p.area_id===a.id).length;
+      return `<a class="area" href="#area-${esc(a.id)}" aria-label="${esc(a.nombre)}">${marca(a)}<span>${k} ${k===1?'programa':'programas'}<i>${flecha}</i></span></a>`}).join('')}</div></section>`;
+}
+const fuentes=f=>f?.length?`<details class="fuentes"><summary>Fuentes consultadas</summary><ul>${f.map(x=>`<li><a href="${enlace(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.texto)}</a></li>`).join('')}</ul></details>`:'';
+function verArea(a,c){
+  const d=a.datos;
+  $('banco').innerHTML=`<div class="titulo f-gobierno cabeza"><svg class="gob" viewBox="92 88 319 220" role="img" aria-label="Córdoba, Gobierno de la Provincia"><use href="#s-gobierno"/></svg><h1 tabindex="-1" aria-label="${esc(a.nombre)}">${marca(a)}</h1></div>
+    ${migas(['Gobierno','gobierno'],[a.id==='ambiente'?'Ambiente':a.nombre])}
+    <section class="tramo prosa">${(d.descripcion||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
+    ${d.aliados?.length?`<section class="tramo aliados"><div class="ag"><img data-archivo="aliados-globales.png" width="560" height="202" alt="Aliados Globales Córdoba"><h2>Aliados y socios potenciales del área</h2></div>
+      <div class="mundo"><svg id="mapa" role="group" aria-label="Mapa de aliados"></svg><div class="panel"><div class="lista-al" role="group" aria-label="Elegí un aliado">${d.aliados.map((x,i)=>`<button type="button" class="al ${x.estado==='activo'?'act':'pot'}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(x.nombre)}, ${esc(x.pais)}</b>${x.estado==='activo'?'Aliado con trabajo en curso':'Socio potencial'}</span></button>`).join('')}</div><div id="ficha" aria-live="polite"></div></div></div></section>`:''}
+    <section class="tramo"><h2>Programas y proyectos</h2><div class="programas">${c.programas.filter(p=>p.area_id===a.id).map(p=>`<a class="programa" href="#programa-${esc(p.id)}">${p.datos.imagen?`<img data-archivo="${esc(p.datos.imagen)}" alt="">`:''}<div><h3>${esc(p.nombre)}</h3><p>${esc(p.datos.resumen)}</p><span>Ver programa<i>${flecha}</i></span></div></a>`).join('')}</div>${fuentes(d.fuentes)}</section>`;
+  if(d.aliados?.length)mapa(d.aliados);
+}
+/* Proyección Natural Earth, la misma con la que se generó el contorno */
+const punto=(lon,lat)=>{const l=lon*Math.PI/180,p=lat*Math.PI/180,q=p*p,r=q*q;return [l*(.8707-.131979*q+r*(-.013791+r*(.003971*q-.001529*r)))*180+500,-(p*(1.007226+q*(.015085+r*(-.044475+.028874*q-.005916*r))))*180+262]};
+const angosta=matchMedia('(max-width:760px)');
+let dibujarMapa=()=>{};
+angosta.addEventListener('change',()=>dibujarMapa());
+function mapa(al){
+  let activo=0;
+  const [cx,cy]=punto(-63.8,-32.1);
+  dibujarMapa=()=>{
+    const m=$('mapa');if(!m)return;
+    const chico=angosta.matches,z=chico?.62:1;m.setAttribute('viewBox',chico?'250 60 330 380':'20 4 960 440');
+    m.innerHTML=`<use href="#s-mundo" fill="#c3d2e2"/>${al.map((x,i)=>{const [a,b]=punto(x.lon,x.lat),k=Math.hypot(a-cx,b-cy);return `<path class="arco${i===activo?' on':''}" d="M${cx} ${cy}Q${(a+cx)/2-k*.18} ${(b+cy)/2-k*.12} ${a} ${b}" stroke-width="${1.6*z}"/>`}).join('')}
+      <circle cx="${cx}" cy="${cy}" r="${5*z}" fill="#00457f"/><text x="${cx-10*z}" y="${cy+5*z}" text-anchor="end" font-size="${17*z}">Córdoba</text>
+      ${al.map((x,i)=>{const [a,b]=punto(x.lon,x.lat),dy=x.id==='pais-vasco'?-8:x.id==='andalucia'?16:6;return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${a+(x.id==='minas-gerais'?13:-12)*z}" y="${b+dy*z}" text-anchor="${x.id==='minas-gerais'?'start':'end'}" font-size="${17*z}">${esc(x.nombre)}</text></g>`}).join('')}`;
+    document.querySelectorAll('.al').forEach((e,i)=>e.setAttribute('aria-pressed',i===activo));
+    const x=al[activo];
+    $('ficha').innerHTML=`<p class="tema">${esc(x.tema)}</p><p>${esc(x.texto)}</p>${x.puntos?.length?`<ul>${x.puntos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
+  };
+  const elegir=e=>{const g=e.target.closest('[data-i]');if(g){activo=+g.dataset.i;dibujarMapa()}};
+  $('mapa').addEventListener('click',elegir);document.querySelector('.lista-al').addEventListener('click',elegir);
+  dibujarMapa();
+}
+const PARTES={
+  texto:s=>`<div class="prosa">${s.parrafos.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`,
+  cifras:s=>`<div class="cifras">${s.items.map(x=>`<p><b>${esc(x.valor)}</b>${esc(x.texto)}</p>`).join('')}</div>`,
+  tarjetas:s=>`<div class="tarjetas">${s.items.map(x=>`<div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join('')}</div>`,
+  pasos:s=>`<ol class="pasos">${s.items.map(x=>`<li><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></li>`).join('')}</ol>`,
+  lista:s=>`<ul class="fichas">${s.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,
+  potencial:s=>`<div class="tarjetas dos">${s.items.map(x=>`<div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join('')}</div>${s.nota?`<p class="pie">${esc(s.nota)}</p>`:''}`,
+  socios:s=>`<ul class="socios">${s.items.map(x=>`<li>${x.logo?`<img data-archivo="${esc(x.logo)}" alt="${esc(x.nombre)}">`:`<b>${esc(x.nombre)}</b>`}${x.rol?`<span>${esc(x.rol)}</span>`:''}</li>`).join('')}</ul>`,
+  documentos:s=>`<ul class="docs">${s.items.map(x=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8L19 7.5V21.5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 2.5V8H19M9 12.5h7M9 16.5h7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>${esc(x.nombre)}</b>${esc(x.detalle)}</span><button type="button" class="entrar" data-doc="${esc(x.archivo)}" aria-label="Abrir ${esc(x.nombre)}">Abrir PDF</button></li>`).join('')}</ul><p id="a-doc" class="aviso" role="status"></p>`
+};
+function verPrograma(p,a){
+  const d=p.datos;
+  $('banco').innerHTML=`<div class="portada">${d.imagen?`<img data-archivo="${esc(d.imagen)}" alt="">`:''}<div><h1 tabindex="-1">${esc(p.nombre)}</h1><p>${esc(d.resumen)}</p></div></div>
+    ${migas(['Gobierno','gobierno'],[a.id==='ambiente'?'Ambiente':a.nombre,'area-'+a.id],[p.nombre])}
+    ${(d.secciones||[]).filter(s=>PARTES[s.tipo]).map(s=>`<section class="tramo t-${s.tipo}"><h2>${esc(s.titulo)}</h2>${PARTES[s.tipo](s)}</section>`).join('')}
+    ${d.fuentes?.length?`<section class="tramo">${fuentes(d.fuentes)}</section>`:''}`;
+}
+/* Archivos privados: se piden con un enlace temporal */
+async function firma(archivo,segundos=3600){
+  const q=await conSesion('/storage/v1/object/sign/banco/'+encodeURIComponent(archivo),{metodo:'POST',cuerpo:{expiresIn:segundos}});
+  if(!q.ok)throw new Aviso('No se pudo abrir el archivo. Probá de nuevo.');
+  return URL_BASE+'/storage/v1'+q.datos.signedURL;
+}
+const firmar=caja=>caja.querySelectorAll('img[data-archivo]').forEach(async i=>{try{i.src=await firma(i.dataset.archivo)}catch{i.alt||i.remove()}});
+$('banco').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-doc]');if(!b)return;
+  const v=window.open('','_blank');aviso('a-doc','');
+  try{const u=await firma(b.dataset.doc,300);if(v){v.opener=null;v.location.replace(u)}else location.href=u}
+  catch(x){v?.close();aviso('a-doc',texto(x),true)}
+});
+
+function error(texto,campos=[]){
+  $('error').textContent=texto;$('error').hidden=!texto;
+  for(const c of['usuario','clave'])$(c).setAttribute('aria-invalid',campos.includes(c));
+  if(campos[0])$(campos[0]).focus();
+}
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const u=$('usuario').value,c=$('clave').value;
+  if(!u.trim())return error('Escribí tu usuario.',['usuario']);
+  if(!c)return error('Escribí tu contraseña.',['clave']);
+  error('');$('entrar').disabled=true;$('entrar').textContent='Ingresando…';
+  try{
+    if(await acceso.entrar(u,c)){$('form').reset();verClave(false);mostrar(true)}
+    else error('El usuario o la contraseña no coinciden. Revisalos y probá de nuevo.',['clave','usuario']);
+  }catch(x){error(x instanceof Aviso?x.message:'Algo falló al ingresar. Probá de nuevo.')}
+  $('entrar').disabled=false;$('entrar').textContent='Ingresar';
+});
+function verClave(si){$('clave').type=si?'text':'password';$('ver').textContent=si?'Ocultar':'Mostrar';$('ver').setAttribute('aria-pressed',si);$('ver').setAttribute('aria-label',(si?'Ocultar':'Mostrar')+' contraseña')}
+$('ver').addEventListener('click',()=>verClave($('clave').type==='password'));
+$('salir').addEventListener('click',()=>{acceso.salir().catch(()=>{});$('lista').textContent='';history.replaceState(null,'',location.pathname+location.search);mostrar();$('usuario').focus()});
+addEventListener('hashchange',()=>mostrar(true));
+
+/* Cuenta y usuarios */
+const aviso=(id,texto,mal)=>{$(id).textContent=texto;$(id).className='aviso'+(mal?' mal':'')};
+const texto=x=>x instanceof Aviso?x.message:'Algo falló. Probá de nuevo.';
+function abrirCuenta(){
+  const ad=perfil.rol==='admin';
+  $('u-titulo').textContent=ad?'Usuarios':'Mi cuenta';$('u-quien').textContent=perfil.nombre+' ('+perfil.email+')';
+  $('gestion').hidden=$('alta').hidden=!ad;
+  if(ad)listar();
+}
+async function listar(){
+  try{pintar((await admin({accion:'listar'})).usuarios)}
+  catch(x){aviso('a-lista',texto(x),true)}
+}
+function el(t,props={},...hijos){const n=Object.assign(document.createElement(t),props);n.append(...hijos);return n}
+function pintar(us){
+  $('lista').replaceChildren(...us.map(u=>{
+    const li=el('li',{className:u.activo?'':'baja'},el('div',{},el('b',{textContent:u.nombre}),el('span',{textContent:u.email}),el('span',{textContent:(u.rol==='admin'?'Administra usuarios':'Usuario')+(u.activo?'':', desactivado')})));
+    if(u.email!==perfil.email){
+      const caja=el('div',{className:'acciones'});
+      const est=el('button',{type:'button',className:'salir',textContent:u.activo?'Desactivar':'Activar'}),cla=el('button',{type:'button',className:'salir',textContent:'Cambiar contraseña'});
+      est.setAttribute('aria-label',est.textContent+' a '+u.nombre);cla.setAttribute('aria-label','Cambiar contraseña de '+u.nombre);
+      est.onclick=async()=>{est.disabled=true;try{await admin({accion:'estado',user_id:u.user_id,activo:!u.activo});aviso('a-lista',u.nombre+(u.activo?' ya no puede ingresar.':' puede ingresar de nuevo.'));await listar()}catch(x){aviso('a-lista',texto(x),true);est.disabled=false}};
+      cla.onclick=()=>{
+        const id='c-'+u.user_id,campo=el('input',{id,type:'text',autocomplete:'off',spellcheck:false}),ok=el('button',{className:'entrar',textContent:'Guardar'});
+        const f=el('form',{className:'cambio',noValidate:true},el('label',{htmlFor:id,textContent:'Contraseña nueva para '+u.nombre}),campo,ok);
+        f.onsubmit=async e=>{e.preventDefault();if(campo.value.length<MIN){aviso('a-lista','La contraseña debe tener al menos '+MIN+' caracteres.',true);return campo.focus()}
+          ok.disabled=true;try{await admin({accion:'clave',user_id:u.user_id,clave:campo.value});aviso('a-lista','Se cambió la contraseña de '+u.nombre+'.');f.remove();cla.hidden=false}catch(x){aviso('a-lista',texto(x),true);ok.disabled=false}};
+        cla.hidden=true;li.append(f);campo.focus();
+      };
+      caja.append(cla,est);li.append(caja);
+    }
+    return li;
+  }));
+}
+$('alta').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d={accion:'crear',nombre:$('n-nombre').value.trim(),email:$('n-email').value.trim(),clave:$('n-clave').value,rol:$('n-admin').checked?'admin':'usuario'};
+  const mal=!d.nombre?['n-nombre','Escribí el nombre.']:!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)?['n-email','Escribí un correo válido.']:d.clave.length<MIN?['n-clave','La contraseña debe tener al menos '+MIN+' caracteres.']:null;
+  if(mal){aviso('a-alta',mal[1],true);return $(mal[0]).focus()}
+  $('n-ok').disabled=true;
+  try{await admin(d);$('alta').reset();aviso('a-alta',d.nombre+' ya puede ingresar con '+d.email+'. Pasale la contraseña por un medio privado.');await listar()}
+  catch(x){aviso('a-alta',texto(x),true)}
+  $('n-ok').disabled=false;
+});
+$('propia').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('p-clave').value;
+  if(c.length<MIN){aviso('a-propia','La contraseña debe tener al menos '+MIN+' caracteres.',true);return $('p-clave').focus()}
+  if(c!==$('p-otra').value){aviso('a-propia','Las contraseñas no coinciden.',true);return $('p-otra').focus()}
+  $('p-ok').disabled=true;
+  try{
+    const q=await conSesion('/auth/v1/user',{metodo:'PUT',cuerpo:{password:c}}),k=q.datos?.error_code;
+    if(!q.ok)throw new Aviso(k==='same_password'?'Esa ya es tu contraseña actual.':k==='weak_password'?'La contraseña es demasiado débil.':'No se pudo cambiar. Salí, ingresá de nuevo y probá otra vez.');
+    $('propia').reset();aviso('a-propia','Tu contraseña cambió. Usá la nueva la próxima vez.');
+  }catch(x){aviso('a-propia',texto(x),true)}
+  $('p-ok').disabled=false;
+});
+
+(async()=>{
+  try{sesion=JSON.parse(sessionStorage.getItem(GUARDA))}catch{}
+  if(sesion){$('ingreso').hidden=true;try{await traerPerfil()}catch(x){mostrar();return error(texto(x))}}
+  mostrar();
+})();
+}
+</script>
+</body>
+</html>
