@@ -168,7 +168,7 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 @media(min-width:900px){.programas:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.tarjetas:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.pasos:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .programa.cerrado:hover{background:#d5dade}.programa.cerrado>.tapa{background:#e9ecee}.cerrado .tapa img{filter:grayscale(1);opacity:.6}.cerrado h3{color:#47525c}.cerrado span i{background:#47525c;color:#d5dade}
 .todas .lista-al{grid-template-columns:repeat(2,minmax(0,1fr))}.todas .al{padding:8px 12px;gap:10px;font-size:14px}.todas .al b{font-size:15px;line-height:1.3}.todas #ficha{min-height:96px}
-.enlaces{display:flex;flex-wrap:wrap;gap:8px}.enlaces a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--azul);border-radius:8px;color:var(--azul);font-weight:500;text-decoration:none}.enlaces a:hover{background:#e6f0fa}
+.todas #ficha .dato{margin-bottom:14px}.enlaces{display:flex;flex-wrap:wrap;gap:8px}.enlaces a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--azul);border-radius:8px;color:var(--azul);font-weight:500;text-decoration:none}.enlaces a:hover{background:#e6f0fa}
 .portada h1{font-size:clamp(28px,3.2vw,44px)}.portada p{margin-top:12px;font-size:17px}
 .cifras{display:flex;flex-wrap:wrap;gap:24px 56px}.cifras p{flex:1 1 280px;max-width:30em}
 .cifras b{display:block;font-size:clamp(32px,3.6vw,48px);line-height:1.1;font-weight:700;color:var(--rojo);margin-bottom:8px}
@@ -438,12 +438,18 @@ const LOGOS={rrii:'0 0 298 52',ambiente:'0 0 298 52',innovacion:'0 0 298 52',tur
 /* Logos de programas que se muestran como imagen: archivos de logos/ */
 const tapa=d=>d.franja?`<img src="logos/${esc(d.franja)}" alt="">`:d.logotipo?`<i class="tapa"><img src="logos/${esc(d.logotipo)}" alt=""></i>`:d.imagen?`<img data-archivo="${esc(d.imagen)}" alt="">`:'';
 const abierto=p=>!p.datos.proximamente;
-/* Mapa general: junta los aliados de todas las demás áreas, sin repetir regiones */
+/* Mapa general: junta los aliados de todas las demás áreas, sin repetir regiones. `datos.regiones` del área que lo muestra define estados propios, notas, actores y qué puntos van dentro de otra región (`dentro`) */
 function regiones(c){
   const m=new Map();
   for(const a of c.areas)for(const x of a.datos.aliados||[]){
     const n=(x.rotulo||x.nombre).replace(/^Junta de /,''),k=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),v=m.get(k)||{areas:[]};
     m.set(k,{id:k,nombre:x.nombre.length>n.length&&!/^Junta/.test(x.nombre)?x.nombre:n,rotulo:n,pais:x.pais,lon:x.lon,lat:x.lat,estado:v.estado==='activo'?'activo':x.estado,areas:v.areas.some(y=>y.id===a.id)?v.areas:[...v.areas,a]});
+  }
+  const propias=c.areas.find(a=>a.datos.mapa==='todas')?.datos.regiones||{};
+  for(const [k,p] of Object.entries(propias)){
+    const v=m.get(k),en=m.get(p.dentro);if(!v)continue;
+    if(en){en.areas=[...new Set([...en.areas,...v.areas])];m.delete(k)}
+    else Object.assign(v,{estado:p.estado||v.estado,nota:p.nota,actores:p.actores});
   }
   return [...m.values()].sort((x,y)=>x.pais.localeCompare(y.pais,'es')||x.nombre.localeCompare(y.nombre,'es'));
 }
@@ -516,7 +522,7 @@ function mapa(al,lupa,todas){
       ${al.map((x,i)=>{if(todas)return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${x.p[0]}" cy="${x.p[1]}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/>${rot(x,z)}</g>`;if(L?.dentro(x)){const [a,b]=L.pos(...punto(x.lon,x.lat));return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${L.x}" y="${b+(x.arriba?-18:32)*z}" text-anchor="middle" font-size="${17*z}">${esc(x.rotulo||x.nombre)}</text></g>`}const [a,b]=punto(x.lon,x.lat),dy=x.id==='pais-vasco'?-8:x.id==='andalucia'?16:6,der=x.lado==='der'||x.id==='minas-gerais';return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${a+(der?13:-12)*z}" y="${b+dy*z}" text-anchor="${der?'start':'end'}" font-size="${17*z}">${esc(x.rotulo||x.nombre)}</text></g>`}).join('')}`;
     document.querySelectorAll('.al').forEach((e,i)=>e.setAttribute('aria-pressed',i===activo));
     const x=al[activo];
-    $('ficha').innerHTML=x.areas?`<p class="tema">Áreas que la vinculan</p><div class="enlaces">${x.areas.map(a=>`<a href="#area-${esc(a.id)}">${esc(a.datos.corto||a.nombre)}</a>`).join('')}</div>`:`<p class="tema">${esc(x.tema)}</p><p>${esc(x.texto)}</p>${x.puntos?.length?`<ul>${x.puntos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
+    $('ficha').innerHTML=x.areas?`${x.nota?`<p class="dato">${esc(x.nota)}</p>`:''}${x.actores?.length?`<p class="tema">Actores relevantes</p><ul class="dato">${x.actores.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}<p class="tema">Áreas que la vinculan</p><div class="enlaces">${x.areas.map(a=>`<a href="#area-${esc(a.id)}">${esc(a.datos.corto||a.nombre)}</a>`).join('')}</div>`:`<p class="tema">${esc(x.tema)}</p><p>${esc(x.texto)}</p>${x.puntos?.length?`<ul>${x.puntos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
   };
   const elegir=e=>{const g=e.target.closest('[data-i]');if(g){activo=+g.dataset.i;dibujarMapa()}};
   $('mapa').addEventListener('click',elegir);document.querySelector('.lista-al').addEventListener('click',elegir);
