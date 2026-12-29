@@ -219,6 +219,7 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 <g id="s-ambiente"><path fill="#fff" fill-rule="evenodd" d="@@ambiente@@"/></g>
 <g id="s-innovacion"><path fill="#fff" d="@@innovacion@@"/></g>
 <g id="s-turismo"><path fill="#fff" d="@@turismo@@"/></g>
+<g id="s-deportes"><path fill="#fff" d="@@deportes@@"/></g>
 <g id="s-cultura"><path fill="#fff" d="@@cultura@@"/></g>
 <symbol id="s-escultura" viewBox="0 0 495 221"><circle cx="122.3" cy="64.5" r="64" fill="#d1ae5e"/><circle cx="126.1" cy="167.3" r="52.9" fill="#be1e39"/><circle cx="59.8" cy="120.6" r="59.1" fill="#80b4e2"/><path fill="#fff" fill-rule="evenodd" d="@@cultura_c@@"/><path fill="#134e8d" fill-rule="evenodd" d="@@cultura_t@@"/></symbol>
 <symbol id="s-innova" viewBox="0 0 166 63.5"><path fill="#fff" fill-rule="evenodd" d="@@innova_b@@"/><path fill="#6892b5" fill-rule="evenodd" d="@@innova_a@@"/></symbol>
@@ -410,7 +411,7 @@ async function abrir(ruta,n,foco){
   firmar(caja);
   if(foco)caja.querySelector('h1').focus({preventScroll:true});
 }
-const LOGOS={ambiente:'0 0 298 52',innovacion:'0 0 298 52',turismo:'0 0 298 52',cultura:'0 0 298 52'};
+const LOGOS={ambiente:'0 0 298 52',innovacion:'0 0 298 52',turismo:'0 0 298 52',cultura:'0 0 298 52',deportes:'0 0 298 52'};
 const marca=a=>LOGOS[a.datos.logo]?`<svg class="marca m-${a.datos.logo}" viewBox="${LOGOS[a.datos.logo]}" aria-hidden="true"><use href="#s-${a.datos.logo}"/></svg>`:`<b class="marca">${esc(a.nombre)}</b>`;
 function verGobierno(c){
   $('banco').innerHTML=`<div class="titulo f-gobierno"><h1 tabindex="-1">Gobierno de la Provincia de Córdoba</h1>${dibujo(BANCOS[0])}</div>
@@ -443,7 +444,7 @@ function mapa(al,lupa){
   const [cx,cy]=punto(-63.8,-32.1);
   dibujarMapa=()=>{
     const m=$('mapa');if(!m)return;
-    const chico=angosta.matches,z=chico?.62:1;m.setAttribute('viewBox',chico?'250 60 330 380':'20 4 960 440');
+    const chico=angosta.matches,lejos=al.some(x=>punto(x.lon,x.lat)[0]>560),z=chico?(lejos?1.12:.62):1;/* en celular el recorte se abre si hay un aliado en Asia u Oceanía */m.setAttribute('viewBox',chico?(lejos?'235 20 600 424':'250 60 330 380'):'20 4 960 440');
     const vecino=al.some(x=>{const [a,b]=punto(x.lon,x.lat);return a<cx&&cx-a<70&&Math.abs(b-cy)<30}); /* un aliado pegado al oeste: Córdoba se rotula a la derecha */
     const L=lupa&&(()=>{const [ox,oy]=punto(lupa.lon,lupa.lat),[x,y,r]=chico?lupa.chico:lupa.grande,e=lupa.zoom*z;return {ox,oy,x,y,r,e,dentro:p=>lupa.ids.includes(p.id),pos:(a,b)=>[x+(a-ox)*e,y+(b-oy)*e]}})();
     m.innerHTML=`<use href="#s-mundo" fill="#c3d2e2"/>${al.map((x,i)=>{const [a,b]=punto(x.lon,x.lat),k=Math.hypot(a-cx,b-cy);return `<path class="arco${i===activo?' on':''}" d="M${cx} ${cy}Q${(a+cx)/2-k*.18} ${(b+cy)/2-k*.12} ${a} ${b}" stroke-width="${1.6*z}"/>`}).join('')}
