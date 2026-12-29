@@ -155,6 +155,15 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 .portada{position:relative;display:flex;align-items:flex-end;min-height:clamp(320px,46vh,460px);background:var(--azul);overflow:hidden}
 .portada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .portada div{position:relative;background:var(--azul);color:#fff;padding:clamp(22px,2.6vw,38px) clamp(20px,3vw,44px) clamp(22px,2.6vw,38px) clamp(16px,4vw,56px);width:min(100%,760px)}
+.tapa{display:grid;place-items:center;background:#e6f0fa}.programa>.tapa{width:auto;background:#e6f0fa;height:220px;border-radius:0}.programa .tapa img{width:72%;height:62%;object-fit:contain;background:none}
+.portada.con-logo{background:#e6f0fa;align-items:stretch}.portada.con-logo>div{width:52%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.portada .tapa{position:absolute;inset:0 0 0 52%}.portada .tapa img{position:static;width:74%;height:62%;object-fit:contain}
+.ir{display:inline-flex;align-items:center;gap:14px;min-height:50px;margin-top:22px;padding:6px 8px 6px 22px;border-radius:30px;background:#fff;color:var(--azul);font-weight:600;text-decoration:none}.ir:hover{background:#e6f0fa}.ir i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--azul);color:#fff}.ir i svg{width:18px}
+.programa.cerrado{background:#d5dade;color:#47525c}
+@media(min-width:900px){.programas:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.programa.cerrado:hover{background:#d5dade}.programa.cerrado>.tapa{background:#e9ecee}.cerrado .tapa img{filter:grayscale(1);opacity:.6}.cerrado h3{color:#47525c}.cerrado span i{background:#47525c;color:#d5dade}
+.todas .lista-al{grid-template-columns:repeat(2,minmax(0,1fr))}.todas .al{padding:8px 12px;gap:10px;font-size:14px}.todas .al b{font-size:15px;line-height:1.3}.todas #ficha{min-height:96px}
+.enlaces{display:flex;flex-wrap:wrap;gap:8px}.enlaces a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--azul);border-radius:8px;color:var(--azul);font-weight:500;text-decoration:none}.enlaces a:hover{background:#e6f0fa}
 .portada h1{font-size:clamp(28px,3.2vw,44px)}.portada p{margin-top:12px;font-size:17px}
 .cifras{display:flex;flex-wrap:wrap;gap:24px 56px}.cifras p{flex:1 1 280px;max-width:30em}
 .cifras b{display:block;font-size:clamp(32px,3.6vw,48px);line-height:1.1;font-weight:700;color:var(--rojo);margin-bottom:8px}
@@ -203,7 +212,7 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 .con-sello,.mundo,.prosa,.tarjetas,.tarjetas.dos{grid-template-columns:minmax(0,1fr)}
 .con-sello>svg{max-width:210px}.unidad{grid-template-columns:minmax(0,1fr)}.unidad svg{max-width:210px}
 .pasos{grid-template-columns:minmax(0,1fr);gap:22px}.pasos li{padding:0 0 0 60px;min-height:42px}.pasos li:not(:last-child)::after{left:20px;right:auto;top:42px;bottom:-22px;border-top:0;border-left:2px solid var(--dorado)}
-#ficha{min-height:0}.portada{flex-direction:column;align-items:stretch;min-height:0}.portada img{position:static;height:210px}
+#ficha{min-height:0}.portada{flex-direction:column;align-items:stretch;min-height:0}.portada img{position:static;height:210px}.portada.con-logo>div{width:100%}.portada .tapa{position:static;height:210px}
 .barra .logo{width:min(560px,100%)}
 .menu{width:100%;justify-content:flex-end}
 }
@@ -218,6 +227,7 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 <g id="s-clusters"><g id="panal"></g></g>
 <g id="s-ambiente"><path fill="#fff" fill-rule="evenodd" d="@@ambiente@@"/></g>
 <g id="s-innovacion"><path fill="#fff" d="@@innovacion@@"/></g>
+<g id="s-rrii"><path fill="#fff" d="@@rrii@@"/></g>
 <g id="s-turismo"><path fill="#fff" d="@@turismo@@"/></g>
 <g id="s-deportes"><path fill="#fff" d="@@deportes@@"/></g>
 <g id="s-cultura"><path fill="#fff" d="@@cultura@@"/></g>
@@ -402,7 +412,7 @@ async function abrir(ruta,n,foco){
   let c;
   try{c=await traer()}catch(x){if(n===turno&&acceso.activa())caja.innerHTML=`<section class="vacio"><h2>No se pudo abrir la sección</h2><p>${esc(texto(x))}</p></section>`;return}
   if(n!==turno)return;
-  const area=c.areas.find(a=>'area-'+a.id===ruta),prog=c.programas.find(p=>'programa-'+p.id===ruta);
+  const area=c.areas.find(a=>'area-'+a.id===ruta),prog=c.programas.find(p=>'programa-'+p.id===ruta&&abierto(p));
   if(ruta==='gobierno')verGobierno(c);
   else if(area)verArea(area,c);
   else if(prog)verPrograma(prog,c.areas.find(a=>a.id===prog.area_id));
@@ -411,27 +421,39 @@ async function abrir(ruta,n,foco){
   firmar(caja);
   if(foco)caja.querySelector('h1').focus({preventScroll:true});
 }
-const LOGOS={ambiente:'0 0 298 52',innovacion:'0 0 298 52',turismo:'0 0 298 52',cultura:'0 0 298 52',deportes:'0 0 298 52'};
+const LOGOS={rrii:'0 0 298 52',ambiente:'0 0 298 52',innovacion:'0 0 298 52',turismo:'0 0 298 52',cultura:'0 0 298 52',deportes:'0 0 298 52'};
+/* Logos de programas que se muestran como imagen: archivos de logos/ */
+const tapa=d=>d.logotipo?`<i class="tapa"><img src="logos/${esc(d.logotipo)}" alt=""></i>`:d.imagen?`<img data-archivo="${esc(d.imagen)}" alt="">`:'';
+const abierto=p=>!p.datos.proximamente;
+/* Mapa general: junta los aliados de todas las demás áreas, sin repetir regiones */
+function regiones(c){
+  const m=new Map();
+  for(const a of c.areas)for(const x of a.datos.aliados||[]){
+    const n=(x.rotulo||x.nombre).replace(/^Junta de /,''),k=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),v=m.get(k)||{areas:[]};
+    m.set(k,{id:k,nombre:x.nombre.length>n.length&&!/^Junta/.test(x.nombre)?x.nombre:n,rotulo:n,pais:x.pais,lon:x.lon,lat:x.lat,estado:v.estado==='activo'?'activo':x.estado,areas:v.areas.some(y=>y.id===a.id)?v.areas:[...v.areas,a]});
+  }
+  return [...m.values()].sort((x,y)=>x.pais.localeCompare(y.pais,'es')||x.nombre.localeCompare(y.nombre,'es'));
+}
 const marca=a=>LOGOS[a.datos.logo]?`<svg class="marca m-${a.datos.logo}" viewBox="${LOGOS[a.datos.logo]}" aria-hidden="true"><use href="#s-${a.datos.logo}"/></svg>`:`<b class="marca">${esc(a.nombre)}</b>`;
 function verGobierno(c){
   $('banco').innerHTML=`<div class="titulo f-gobierno"><h1 tabindex="-1">Gobierno de la Provincia de Córdoba</h1>${dibujo(BANCOS[0])}</div>
     ${migas(['Gobierno'])}
-    <section class="tramo"><h2>Áreas de gobierno</h2><div class="areas">${c.areas.filter(a=>a.banco==='gobierno').map(a=>{const k=c.programas.filter(p=>p.area_id===a.id).length;
-      return `<a class="area" href="#area-${esc(a.id)}" aria-label="${esc(a.nombre)}">${marca(a)}<span>${k?k+(k===1?' programa':' programas'):'Programas próximamente'}<i>${flecha}</i></span></a>`}).join('')}</div></section>`;
+    <section class="tramo"><h2>Áreas de gobierno</h2><div class="areas">${c.areas.filter(a=>a.banco==='gobierno').map(a=>{const k=c.programas.filter(p=>p.area_id===a.id&&abierto(p)).length;
+      return `<a class="area" href="#area-${esc(a.id)}" aria-label="${esc(a.nombre)}">${marca(a)}<span>${k?k+(k===1?' programa':c.programas.some(p=>p.area_id===a.id&&p.datos.clase==='proyecto')?' programas y proyectos':' programas'):'Programas próximamente'}<i>${flecha}</i></span></a>`}).join('')}</div></section>`;
 }
 const fuentes=f=>f?.length?`<details class="fuentes"><summary>Fuentes consultadas</summary><ul>${f.map(x=>`<li><a href="${enlace(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.texto)}</a></li>`).join('')}</ul></details>`:'';
 function verArea(a,c){
-  const d=a.datos,progs=c.programas.filter(p=>p.area_id===a.id);
+  const d=a.datos,progs=c.programas.filter(p=>p.area_id===a.id),todas=d.mapa==='todas',al=todas?regiones(c):d.aliados||[];
   $('banco').innerHTML=`<div class="titulo f-gobierno cabeza"><svg class="gob" viewBox="92 88 319 220" role="img" aria-label="Córdoba, Gobierno de la Provincia"><use href="#s-gobierno"/></svg><h1 tabindex="-1" aria-label="${esc(a.nombre)}">${marca(a)}</h1></div>
     ${migas(['Gobierno','gobierno'],[a.datos.corto||a.nombre])}
     <section class="tramo${d.logo==='cultura'?' con-sello':''}">${d.logo==='cultura'?'<svg viewBox="0 0 495 221" role="img" aria-label="Córdoba es Cultura"><use href="#s-escultura"/></svg>':''}<div class="prosa">${(d.descripcion||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div></section>
     ${d.unidad?`<section class="tramo"><div class="unidad"><svg viewBox="0 0 166 63.5" role="img" aria-label="${esc(d.unidad.nombre)}"><use href="#s-innova"/></svg><div>${d.unidad.parrafos.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div></section>`:''}
-    ${d.aliados?.length?`<section class="tramo aliados"><div class="ag"><img data-archivo="aliados-globales.png" width="560" height="202" alt="Aliados Globales Córdoba"><h2>${d.aliados.every(x=>x.estado==='activo')?'Aliados del área':'Aliados y socios potenciales del área'}</h2></div>
-      <div class="mundo"><svg id="mapa" role="group" aria-label="Mapa de aliados"></svg><div class="panel"><div class="lista-al" role="group" aria-label="Elegí un aliado">${d.aliados.map((x,i)=>`<button type="button" class="al ${x.estado==='activo'?'act':'pot'}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(x.nombre)}, ${esc(x.pais)}</b>${esc(x.etiqueta||(x.estado==='activo'?'Aliado con trabajo en curso':'Socio potencial'))}</span></button>`).join('')}</div><div id="ficha" aria-live="polite"></div></div></div></section>`:''}
-    <section class="tramo"><h2>Programas y proyectos</h2>${progs.length?'':`<div class="pronto"><i>${candado}</i><p><b>Próximamente</b>Los programas y proyectos de esta área se van a sumar más adelante.</p></div>`}<div class="programas">${progs.map(p=>`<a class="programa" href="#programa-${esc(p.id)}">${p.datos.imagen?`<img data-archivo="${esc(p.datos.imagen)}" alt="">`:''}<div><h3>${esc(p.nombre)}</h3><p>${esc(p.datos.resumen)}</p><span>Ver programa<i>${flecha}</i></span></div></a>`).join('')}</div></section>
+    ${al.length?`<section class="tramo aliados"><div class="ag"><img data-archivo="aliados-globales.png" width="560" height="202" alt="Aliados Globales Córdoba"><h2>${todas?'Regiones aliadas y socios potenciales':al.every(x=>x.estado==='activo')?'Aliados del área':'Aliados y socios potenciales del área'}</h2></div>
+      <div class="mundo${todas?' todas':''}"><svg id="mapa" role="group" aria-label="Mapa de aliados"></svg><div class="panel"><div class="lista-al" role="group" aria-label="Elegí un aliado">${al.map((x,i)=>`<button type="button" class="al ${x.estado==='activo'?'act':'pot'}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(x.nombre)}, ${esc(x.pais)}</b>${esc(x.etiqueta||(x.estado==='activo'?(todas?'Aliado activo':'Aliado con trabajo en curso'):'Socio potencial'))}</span></button>`).join('')}</div><div id="ficha" aria-live="polite"></div></div></div></section>`:''}
+    <section class="tramo"><h2>Programas y proyectos</h2>${progs.length?'':`<div class="pronto"><i>${candado}</i><p><b>Próximamente</b>Los programas y proyectos de esta área se van a sumar más adelante.</p></div>`}<div class="programas">${progs.map(p=>`${abierto(p)?'':`<div class="programa cerrado">${tapa(p.datos)}<div><h3>${esc(p.nombre)}</h3><p>${esc(p.datos.resumen)}</p><span>Próximamente<i>${candado}</i></span></div></div>`}${!abierto(p)?'':`<a class="programa" href="#programa-${esc(p.id)}">${tapa(p.datos)}<div><h3>${esc(p.nombre)}</h3><p>${esc(p.datos.resumen)}</p><span>Ver ${esc(p.datos.clase||'programa')}<i>${flecha}</i></span></div></a>`}`).join('')}</div></section>
     ${d.documentos?.length?`<section class="tramo"><h2>Documentos</h2>${PARTES.documentos({items:d.documentos})}</section>`:''}
     ${d.fuentes?.length?`<section class="tramo">${fuentes(d.fuentes)}</section>`:''}`;
-  if(d.aliados?.length)mapa(d.aliados,d.lupa);
+  if(al.length)mapa(al,d.lupa,todas);
 }
 /* Proyección Natural Earth, la misma con la que se generó el contorno */
 const punto=(lon,lat)=>{const l=lon*Math.PI/180,p=lat*Math.PI/180,q=p*p,r=q*q;return [l*(.8707-.131979*q+r*(-.013791+r*(.003971*q-.001529*r)))*180+500,-(p*(1.007226+q*(.015085+r*(-.044475+.028874*q-.005916*r))))*180+262]};
@@ -439,21 +461,45 @@ const angosta=matchMedia('(max-width:760px)');
 let dibujarMapa=()=>{};
 angosta.addEventListener('change',()=>dibujarMapa());
 /* La lupa separa puntos vecinos que en el mapa general quedarían encimados */
-function mapa(al,lupa){
+/* En el mapa general la lupa y los rótulos se ubican solos, para que sirva al sumar regiones */
+function lupaSola(al){
+  const P=al.map(x=>punto(x.lon,x.lat)),v=new Set;let g=[];
+  al.forEach((_,i)=>{if(v.has(i))return;const q=[i];v.add(i);for(const j of q)al.forEach((_,k)=>{if(!v.has(k)&&Math.hypot(P[j][0]-P[k][0],P[j][1]-P[k][1])<19){v.add(k);q.push(k)}});if(q.length>g.length)g=q});
+  if(g.length<3)return;
+  const e=k=>{const w=g.map(i=>al[i][k]);return [Math.min(...w),Math.max(...w)]},[a,b]=e('lon'),[s,n]=e('lat'),lon=(a+b)/2,lat=(s+n)/2,[ox,oy]=punto(lon,lat),R=Math.max(...g.map(i=>Math.hypot(P[i][0]-ox,P[i][1]-oy)));
+  return {ids:g.map(i=>al[i].id),lon,lat,zoom:62/R,grande:[640,232,116],chico:[676,352,132],k:R};
+}
+const rot=(x,z)=>`<text x="${x.r.X}" y="${x.r.Y}" text-anchor="${x.r.an}" font-size="${17*z}">${esc(x.rotulo||x.nombre)}</text>`;
+function rotulos(al,pos,z,L,B){
+  const cajas=pos.map(([a,b])=>[a-9*z,b-9*z,a+9*z,b+9*z]),choca=(p,q)=>p[0]<q[2]&&p[2]>q[0]&&p[1]<q[3]&&p[3]>q[1];
+  return al.map((x,i)=>{
+    const [a,b]=pos[i],w=(x.rotulo||x.nombre).length*9.2*z,h=17*z,en=L?.dentro(x);let mejor;
+    for(const [tx,ty,an] of [[13,6,'start'],[-13,6,'end'],[0,-15,'middle'],[0,28,'middle'],[10,22,'start'],[-10,22,'end'],[10,-12,'start'],[-10,-12,'end'],[10,38,'start'],[-10,38,'end'],[10,-28,'start'],[-10,-28,'end']]){
+      const X=a+tx*z,Y=b+ty*z,x0=an==='start'?X:an==='end'?X-w:X-w/2,c=[x0,Y-h*.8,x0+w,Y+h*.25];
+      let n=cajas.reduce((s,q,j)=>s+(j!==i&&choca(c,q)?5:0),0)+(c[0]<B[0]||c[2]>B[1]?4:0);
+      if(L){const f=[[c[0],c[1]],[c[2],c[1]],[c[0],c[3]],[c[2],c[3]]];if(en)n+=f.filter(p=>Math.hypot(p[0]-L.x,p[1]-L.y)>L.r-2).length;else if(choca(c,[L.x-L.r,L.y-L.r,L.x+L.r,L.y+L.r]))n+=3}
+      if(!mejor||n<mejor.n)mejor={n,X,Y,an,c};if(!n)break;
+    }
+    cajas.push(mejor.c);return mejor;
+  });
+}
+function mapa(al,lupa,todas){
   let activo=0;
+  if(todas)lupa=lupaSola(al);
   const [cx,cy]=punto(-63.8,-32.1);
   dibujarMapa=()=>{
     const m=$('mapa');if(!m)return;
-    const chico=angosta.matches,lejos=al.some(x=>punto(x.lon,x.lat)[0]>560),z=chico?(lejos?1.12:.62):1;/* en celular el recorte se abre si hay un aliado en Asia u Oceanía */m.setAttribute('viewBox',chico?(lejos?'235 20 600 424':'250 60 330 380'):'20 4 960 440');
+    const chico=angosta.matches,lejos=al.some(x=>punto(x.lon,x.lat)[0]>560),z=chico?(todas?1.2:lejos?1.12:.62):1;/* en celular el recorte se abre si hay un aliado en Asia u Oceanía */m.setAttribute('viewBox',chico?(todas?'196 20 640 480':lejos?'235 20 600 424':'250 60 330 380'):'20 4 960 440');
     const vecino=al.some(x=>{const [a,b]=punto(x.lon,x.lat);return a<cx&&cx-a<70&&Math.abs(b-cy)<30}); /* un aliado pegado al oeste: Córdoba se rotula a la derecha */
     const L=lupa&&(()=>{const [ox,oy]=punto(lupa.lon,lupa.lat),[x,y,r]=chico?lupa.chico:lupa.grande,e=lupa.zoom*z;return {ox,oy,x,y,r,e,dentro:p=>lupa.ids.includes(p.id),pos:(a,b)=>[x+(a-ox)*e,y+(b-oy)*e]}})();
+    if(todas){const cba={id:'',nombre:'Córdoba'},t=[cba,...al],pos=t.map(x=>x===cba?[cx,cy]:L?.dentro(x)?L.pos(...punto(x.lon,x.lat)):punto(x.lon,x.lat)),R=rotulos(t,pos,z,L,chico?[198,834]:[22,978]);cba.r=R[0];al.forEach((x,i)=>{x.p=pos[i+1];x.r=R[i+1]});todas=cba}
     m.innerHTML=`<use href="#s-mundo" fill="#c3d2e2"/>${al.map((x,i)=>{const [a,b]=punto(x.lon,x.lat),k=Math.hypot(a-cx,b-cy);return `<path class="arco${i===activo?' on':''}" d="M${cx} ${cy}Q${(a+cx)/2-k*.18} ${(b+cy)/2-k*.12} ${a} ${b}" stroke-width="${1.6*z}"/>`}).join('')}
-      <circle cx="${cx}" cy="${cy}" r="${5*z}" fill="#00457f"/><text x="${cx+(vecino?10:-10)*z}" y="${cy+(vecino?9:5)*z}" text-anchor="${vecino?'start':'end'}" font-size="${17*z}">Córdoba</text>
+      <circle cx="${cx}" cy="${cy}" r="${5*z}" fill="#00457f"/>${todas?rot(todas,z):`<text x="${cx+(vecino?10:-10)*z}" y="${cy+(vecino?9:5)*z}" text-anchor="${vecino?'start':'end'}" font-size="${17*z}">Córdoba</text>`}
       ${L?`<clipPath id="corte"><circle cx="${L.x}" cy="${L.y}" r="${L.r}"/></clipPath><path class="guia" d="M${L.ox} ${L.oy}L${L.x} ${L.y}" stroke-width="${1.6*z}"/><circle cx="${L.ox}" cy="${L.oy}" r="${7*z}" class="guia" stroke-width="${2*z}"/><circle cx="${L.x}" cy="${L.y}" r="${L.r}" fill="#fff"/><g clip-path="url(#corte)"><use href="#s-mundo" fill="#c3d2e2" transform="translate(${L.x-L.ox*L.e} ${L.y-L.oy*L.e}) scale(${L.e})"/></g><circle cx="${L.x}" cy="${L.y}" r="${L.r}" class="guia" stroke-width="${2*z}"/>`:''}
-      ${al.map((x,i)=>{if(L?.dentro(x)){const [a,b]=L.pos(...punto(x.lon,x.lat));return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${L.x}" y="${b+(x.arriba?-18:32)*z}" text-anchor="middle" font-size="${17*z}">${esc(x.rotulo||x.nombre)}</text></g>`}const [a,b]=punto(x.lon,x.lat),dy=x.id==='pais-vasco'?-8:x.id==='andalucia'?16:6,der=x.lado==='der'||x.id==='minas-gerais';return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${a+(der?13:-12)*z}" y="${b+dy*z}" text-anchor="${der?'start':'end'}" font-size="${17*z}">${esc(x.rotulo||x.nombre)}</text></g>`}).join('')}`;
+      ${al.map((x,i)=>{if(todas)return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${x.p[0]}" cy="${x.p[1]}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/>${rot(x,z)}</g>`;if(L?.dentro(x)){const [a,b]=L.pos(...punto(x.lon,x.lat));return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${L.x}" y="${b+(x.arriba?-18:32)*z}" text-anchor="middle" font-size="${17*z}">${esc(x.rotulo||x.nombre)}</text></g>`}const [a,b]=punto(x.lon,x.lat),dy=x.id==='pais-vasco'?-8:x.id==='andalucia'?16:6,der=x.lado==='der'||x.id==='minas-gerais';return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${a+(der?13:-12)*z}" y="${b+dy*z}" text-anchor="${der?'start':'end'}" font-size="${17*z}">${esc(x.rotulo||x.nombre)}</text></g>`}).join('')}`;
     document.querySelectorAll('.al').forEach((e,i)=>e.setAttribute('aria-pressed',i===activo));
     const x=al[activo];
-    $('ficha').innerHTML=`<p class="tema">${esc(x.tema)}</p><p>${esc(x.texto)}</p>${x.puntos?.length?`<ul>${x.puntos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
+    $('ficha').innerHTML=x.areas?`<p class="tema">Áreas que la vinculan</p><div class="enlaces">${x.areas.map(a=>`<a href="#area-${esc(a.id)}">${esc(a.datos.corto||a.nombre)}</a>`).join('')}</div>`:`<p class="tema">${esc(x.tema)}</p><p>${esc(x.texto)}</p>${x.puntos?.length?`<ul>${x.puntos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
   };
   const elegir=e=>{const g=e.target.closest('[data-i]');if(g){activo=+g.dataset.i;dibujarMapa()}};
   $('mapa').addEventListener('click',elegir);document.querySelector('.lista-al').addEventListener('click',elegir);
@@ -471,7 +517,7 @@ const PARTES={
 };
 function verPrograma(p,a){
   const d=p.datos;
-  $('banco').innerHTML=`<div class="portada">${d.imagen?`<img data-archivo="${esc(d.imagen)}" alt="">`:''}<div><h1 tabindex="-1">${esc(p.nombre)}</h1><p>${esc(d.resumen)}</p></div></div>
+  $('banco').innerHTML=`<div class="portada${d.logotipo?' con-logo':''}">${tapa(d)}<div><h1 tabindex="-1">${esc(p.nombre)}</h1><p>${esc(d.resumen)}</p>${d.enlace?`<a class="ir" href="${enlace(d.enlace.url)}" target="_blank" rel="noopener noreferrer">${esc(d.enlace.texto)}<i>${flecha}</i></a>`:''}</div></div>
     ${migas(['Gobierno','gobierno'],[a.datos.corto||a.nombre,'area-'+a.id],[p.nombre])}
     ${(d.secciones||[]).filter(s=>PARTES[s.tipo]).map(s=>`<section class="tramo t-${s.tipo}"><h2>${esc(s.titulo)}</h2>${PARTES[s.tipo](s)}</section>`).join('')}
     ${d.fuentes?.length?`<section class="tramo">${fuentes(d.fuentes)}</section>`:''}`;
