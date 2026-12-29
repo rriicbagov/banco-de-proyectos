@@ -161,9 +161,11 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 .tapa{display:grid;place-items:center;background:#e6f0fa}.programa>.tapa{width:auto;background:#e6f0fa;height:220px;border-radius:0}.programa .tapa img{width:72%;height:62%;object-fit:contain;background:none}
 .portada.con-logo{background:#e6f0fa;align-items:stretch}.portada.con-logo>div{width:52%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .portada .tapa{position:absolute;inset:0 0 0 52%}.portada .tapa img{position:static;width:74%;height:62%;object-fit:contain}
+.portada.con-franja{flex-direction:column;align-items:stretch;min-height:0}.portada.con-franja>img{position:static;height:max(160px,8.34vw)}
+.espacios>div{display:flex;flex-direction:column;align-items:flex-start}.espacios h4{margin:18px 0 8px;font-size:16px;color:var(--azul)}.espacios ul{margin:0 0 22px;padding-left:20px}.espacios li{margin:7px 0}.espacios .ir{margin-top:auto;background:var(--azul);color:#fff}.espacios .ir:hover{background:var(--noche)}.espacios .ir i{background:#fff;color:var(--azul)}
 .ir{display:inline-flex;align-items:center;gap:14px;min-height:50px;margin-top:22px;padding:6px 8px 6px 22px;border-radius:30px;background:#fff;color:var(--azul);font-weight:600;text-decoration:none}.ir:hover{background:#e6f0fa}.ir i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--azul);color:#fff}.ir i svg{width:18px}
 .programa.cerrado{background:#d5dade;color:#47525c}
-@media(min-width:900px){.programas:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.programas:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.pasos:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .programa.cerrado:hover{background:#d5dade}.programa.cerrado>.tapa{background:#e9ecee}.cerrado .tapa img{filter:grayscale(1);opacity:.6}.cerrado h3{color:#47525c}.cerrado span i{background:#47525c;color:#d5dade}
 .todas .lista-al{grid-template-columns:repeat(2,minmax(0,1fr))}.todas .al{padding:8px 12px;gap:10px;font-size:14px}.todas .al b{font-size:15px;line-height:1.3}.todas #ficha{min-height:96px}
 .enlaces{display:flex;flex-wrap:wrap;gap:8px}.enlaces a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--azul);border-radius:8px;color:var(--azul);font-weight:500;text-decoration:none}.enlaces a:hover{background:#e6f0fa}
@@ -434,7 +436,7 @@ async function abrir(ruta,n,foco){
 }
 const LOGOS={rrii:'0 0 298 52',ambiente:'0 0 298 52',innovacion:'0 0 298 52',turismo:'0 0 298 52',cultura:'0 0 298 52',deportes:'0 0 298 52',educacion:'0 0 298 52',ciencia:'0 0 298 52',mujer:'0 0 298 52',politica:'0 0 298 52',procordoba:'0 0 298 52',pro_area:'0 0 298 52',pro_comp:'0 0 298 52',pro_innovar:'0 0 298 52'};
 /* Logos de programas que se muestran como imagen: archivos de logos/ */
-const tapa=d=>d.logotipo?`<i class="tapa"><img src="logos/${esc(d.logotipo)}" alt=""></i>`:d.imagen?`<img data-archivo="${esc(d.imagen)}" alt="">`:'';
+const tapa=d=>d.franja?`<img src="logos/${esc(d.franja)}" alt="">`:d.logotipo?`<i class="tapa"><img src="logos/${esc(d.logotipo)}" alt=""></i>`:d.imagen?`<img data-archivo="${esc(d.imagen)}" alt="">`:'';
 const abierto=p=>!p.datos.proximamente;
 /* Mapa general: junta los aliados de todas las demás áreas, sin repetir regiones */
 function regiones(c){
@@ -525,6 +527,7 @@ const PARTES={
   cifras:s=>`<div class="cifras">${s.items.map(x=>`<p><b>${esc(x.valor)}</b>${esc(x.texto)}</p>`).join('')}</div>`,
   tarjetas:s=>`<div class="tarjetas">${s.items.map(x=>`<div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join('')}</div>`,
   pasos:s=>`<ol class="pasos">${s.items.map(x=>`<li><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></li>`).join('')}</ol>`,
+  espacios:s=>`<div class="tarjetas dos espacios">${s.items.map(x=>`<div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p><h4>Objetivos</h4><ul>${x.objetivos.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><a class="ir" href="${enlace(x.url)}" target="_blank" rel="noopener noreferrer">Ir a ${esc(x.titulo)}<i>${flecha}</i></a></div>`).join('')}</div>`,
   lista:s=>`<ul class="fichas">${s.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,
   potencial:s=>`<div class="tarjetas dos">${s.items.map(x=>`<div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join('')}</div>${s.nota?`<p class="pie">${esc(s.nota)}</p>`:''}`,
   socios:s=>`<ul class="socios">${s.items.map(x=>`<li>${x.logo?`<img data-archivo="${esc(x.logo)}" alt="${esc(x.nombre)}">`:`<b>${esc(x.nombre)}</b>`}${x.rol?`<span>${esc(x.rol)}</span>`:''}</li>`).join('')}</ul>`,
@@ -532,7 +535,7 @@ const PARTES={
 };
 function verPrograma(p,a){
   const d=p.datos;
-  $('banco').innerHTML=`<div class="portada${d.logotipo?' con-logo':''}">${tapa(d)}<div><h1 tabindex="-1">${esc(p.nombre)}</h1><p>${esc(d.resumen)}</p>${d.enlace?`<a class="ir" href="${enlace(d.enlace.url)}" target="_blank" rel="noopener noreferrer">${esc(d.enlace.texto)}<i>${flecha}</i></a>`:''}</div></div>
+  $('banco').innerHTML=`<div class="portada${d.logotipo?' con-logo':d.franja?' con-franja':''}">${tapa(d)}<div><h1 tabindex="-1">${esc(p.nombre)}</h1><p>${esc(d.resumen)}</p>${d.enlace?`<a class="ir" href="${enlace(d.enlace.url)}" target="_blank" rel="noopener noreferrer">${esc(d.enlace.texto)}<i>${flecha}</i></a>`:''}</div></div>
     ${migas(['Gobierno','gobierno'],[a.datos.corto||a.nombre,'area-'+a.id],[p.nombre])}
     ${(d.secciones||[]).filter(s=>PARTES[s.tipo]).map(s=>`<section class="tramo t-${s.tipo}"><h2>${esc(s.titulo)}</h2>${PARTES[s.tipo](s)}</section>`).join('')}
     ${d.fuentes?.length?`<section class="tramo">${fuentes(d.fuentes)}</section>`:''}`;
