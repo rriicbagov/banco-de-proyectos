@@ -123,12 +123,15 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 .area span,.programa span{display:flex;align-items:center;justify-content:space-between;font-weight:600}
 .area i,.programa i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--azul);flex:none}
 .area i svg,.programa i svg{width:20px}
+.unidad{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,56px);padding:clamp(26px,3vw,40px);border-radius:10px;background:var(--noche);color:#fff}
+.unidad p+p{margin-top:12px}.unidad p{font-size:17px}
 .ag{display:flex;flex-wrap:wrap;align-items:center;gap:14px 36px;margin-bottom:18px}
 .ag img{width:230px;height:auto}.ag h2{margin:0}
 .mundo{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:center}
 #mapa{width:100%;height:auto}
 #mapa text{font-family:inherit;font-weight:600;fill:var(--noche);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .arco{fill:none;stroke:var(--celeste2);opacity:.55}.arco.on{stroke:var(--azul);opacity:1}
+.guia{fill:none;stroke:#b5862f}
 .pin{cursor:pointer}
 .pin.act circle{fill:var(--rojo);stroke:var(--rojo)}.pin.pot circle{fill:#fff;stroke:#b5862f}.pin.pot.on circle{fill:var(--dorado)}
 .lista-al{display:grid;gap:8px}
@@ -192,6 +195,7 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 .barra{flex-wrap:wrap}
 #banco .cabeza{flex-direction:column;align-items:flex-start}#banco .cabeza h1{flex:none;width:100%;padding:18px 0 0;border:0;border-top:1.5px solid #ffffff80}
 .mundo,.prosa,.tarjetas,.tarjetas.dos{grid-template-columns:minmax(0,1fr)}
+.unidad{grid-template-columns:minmax(0,1fr)}.unidad svg{max-width:210px}
 .pasos{grid-template-columns:minmax(0,1fr);gap:22px}.pasos li{padding:0 0 0 60px;min-height:42px}.pasos li:not(:last-child)::after{left:20px;right:auto;top:42px;bottom:-22px;border-top:0;border-left:2px solid var(--dorado)}
 #ficha{min-height:0}.portada{flex-direction:column;align-items:stretch;min-height:0}.portada img{position:static;height:210px}
 .barra .logo{width:min(560px,100%)}
@@ -207,6 +211,8 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 <g id="s-osc"><g id="ronda"></g></g>
 <g id="s-clusters"><g id="panal"></g></g>
 <g id="s-ambiente"><path fill="#fff" fill-rule="evenodd" d="@@ambiente@@"/></g>
+<g id="s-innovacion"><path fill="#fff" d="@@innovacion@@"/></g>
+<symbol id="s-innova" viewBox="0 0 166 63.5"><path fill="#fff" fill-rule="evenodd" d="@@innova_b@@"/><path fill="#6892b5" fill-rule="evenodd" d="@@innova_a@@"/></symbol>
 <path id="s-mundo" d="@@mundo@@"/>
 <symbol id="s-flecha" viewBox="0 0 24 24"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
@@ -395,7 +401,7 @@ async function abrir(ruta,n,foco){
   firmar(caja);
   if(foco)caja.querySelector('h1').focus({preventScroll:true});
 }
-const marca=a=>a.datos.logo==='ambiente'?`<svg class="marca" viewBox="0 0 283 52" aria-hidden="true"><use href="#s-ambiente"/></svg>`:`<b class="marca">${esc(a.nombre)}</b>`;
+const marca=a=>['ambiente','innovacion'].includes(a.datos.logo)?`<svg class="marca" viewBox="0 0 298 52" aria-hidden="true"><use href="#s-${a.datos.logo}"/></svg>`:`<b class="marca">${esc(a.nombre)}</b>`;
 function verGobierno(c){
   $('banco').innerHTML=`<div class="titulo f-gobierno"><h1 tabindex="-1">Gobierno de la Provincia de Córdoba</h1>${dibujo(BANCOS[0])}</div>
     ${migas(['Gobierno'])}
@@ -406,27 +412,33 @@ const fuentes=f=>f?.length?`<details class="fuentes"><summary>Fuentes consultada
 function verArea(a,c){
   const d=a.datos;
   $('banco').innerHTML=`<div class="titulo f-gobierno cabeza"><svg class="gob" viewBox="92 88 319 220" role="img" aria-label="Córdoba, Gobierno de la Provincia"><use href="#s-gobierno"/></svg><h1 tabindex="-1" aria-label="${esc(a.nombre)}">${marca(a)}</h1></div>
-    ${migas(['Gobierno','gobierno'],[a.id==='ambiente'?'Ambiente':a.nombre])}
+    ${migas(['Gobierno','gobierno'],[a.datos.corto||a.nombre])}
     <section class="tramo prosa">${(d.descripcion||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
+    ${d.unidad?`<section class="tramo"><div class="unidad"><svg viewBox="0 0 166 63.5" role="img" aria-label="${esc(d.unidad.nombre)}"><use href="#s-innova"/></svg><div>${d.unidad.parrafos.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div></section>`:''}
     ${d.aliados?.length?`<section class="tramo aliados"><div class="ag"><img data-archivo="aliados-globales.png" width="560" height="202" alt="Aliados Globales Córdoba"><h2>Aliados y socios potenciales del área</h2></div>
-      <div class="mundo"><svg id="mapa" role="group" aria-label="Mapa de aliados"></svg><div class="panel"><div class="lista-al" role="group" aria-label="Elegí un aliado">${d.aliados.map((x,i)=>`<button type="button" class="al ${x.estado==='activo'?'act':'pot'}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(x.nombre)}, ${esc(x.pais)}</b>${x.estado==='activo'?'Aliado con trabajo en curso':'Socio potencial'}</span></button>`).join('')}</div><div id="ficha" aria-live="polite"></div></div></div></section>`:''}
-    <section class="tramo"><h2>Programas y proyectos</h2><div class="programas">${c.programas.filter(p=>p.area_id===a.id).map(p=>`<a class="programa" href="#programa-${esc(p.id)}">${p.datos.imagen?`<img data-archivo="${esc(p.datos.imagen)}" alt="">`:''}<div><h3>${esc(p.nombre)}</h3><p>${esc(p.datos.resumen)}</p><span>Ver programa<i>${flecha}</i></span></div></a>`).join('')}</div>${fuentes(d.fuentes)}</section>`;
-  if(d.aliados?.length)mapa(d.aliados);
+      <div class="mundo"><svg id="mapa" role="group" aria-label="Mapa de aliados"></svg><div class="panel"><div class="lista-al" role="group" aria-label="Elegí un aliado">${d.aliados.map((x,i)=>`<button type="button" class="al ${x.estado==='activo'?'act':'pot'}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(x.nombre)}, ${esc(x.pais)}</b>${esc(x.etiqueta||(x.estado==='activo'?'Aliado con trabajo en curso':'Socio potencial'))}</span></button>`).join('')}</div><div id="ficha" aria-live="polite"></div></div></div></section>`:''}
+    <section class="tramo"><h2>Programas y proyectos</h2><div class="programas">${c.programas.filter(p=>p.area_id===a.id).map(p=>`<a class="programa" href="#programa-${esc(p.id)}">${p.datos.imagen?`<img data-archivo="${esc(p.datos.imagen)}" alt="">`:''}<div><h3>${esc(p.nombre)}</h3><p>${esc(p.datos.resumen)}</p><span>Ver programa<i>${flecha}</i></span></div></a>`).join('')}</div></section>
+    ${d.documentos?.length?`<section class="tramo"><h2>Documentos</h2>${PARTES.documentos({items:d.documentos})}</section>`:''}
+    ${d.fuentes?.length?`<section class="tramo">${fuentes(d.fuentes)}</section>`:''}`;
+  if(d.aliados?.length)mapa(d.aliados,d.lupa);
 }
 /* Proyección Natural Earth, la misma con la que se generó el contorno */
 const punto=(lon,lat)=>{const l=lon*Math.PI/180,p=lat*Math.PI/180,q=p*p,r=q*q;return [l*(.8707-.131979*q+r*(-.013791+r*(.003971*q-.001529*r)))*180+500,-(p*(1.007226+q*(.015085+r*(-.044475+.028874*q-.005916*r))))*180+262]};
 const angosta=matchMedia('(max-width:760px)');
 let dibujarMapa=()=>{};
 angosta.addEventListener('change',()=>dibujarMapa());
-function mapa(al){
+/* La lupa separa puntos vecinos que en el mapa general quedarían encimados */
+function mapa(al,lupa){
   let activo=0;
   const [cx,cy]=punto(-63.8,-32.1);
   dibujarMapa=()=>{
     const m=$('mapa');if(!m)return;
     const chico=angosta.matches,z=chico?.62:1;m.setAttribute('viewBox',chico?'250 60 330 380':'20 4 960 440');
+    const L=lupa&&(()=>{const [ox,oy]=punto(lupa.lon,lupa.lat),[x,y,r]=chico?lupa.chico:lupa.grande,e=lupa.zoom*z;return {ox,oy,x,y,r,e,dentro:p=>lupa.ids.includes(p.id),pos:(a,b)=>[x+(a-ox)*e,y+(b-oy)*e]}})();
     m.innerHTML=`<use href="#s-mundo" fill="#c3d2e2"/>${al.map((x,i)=>{const [a,b]=punto(x.lon,x.lat),k=Math.hypot(a-cx,b-cy);return `<path class="arco${i===activo?' on':''}" d="M${cx} ${cy}Q${(a+cx)/2-k*.18} ${(b+cy)/2-k*.12} ${a} ${b}" stroke-width="${1.6*z}"/>`}).join('')}
       <circle cx="${cx}" cy="${cy}" r="${5*z}" fill="#00457f"/><text x="${cx-10*z}" y="${cy+5*z}" text-anchor="end" font-size="${17*z}">Córdoba</text>
-      ${al.map((x,i)=>{const [a,b]=punto(x.lon,x.lat),dy=x.id==='pais-vasco'?-8:x.id==='andalucia'?16:6;return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${a+(x.id==='minas-gerais'?13:-12)*z}" y="${b+dy*z}" text-anchor="${x.id==='minas-gerais'?'start':'end'}" font-size="${17*z}">${esc(x.nombre)}</text></g>`}).join('')}`;
+      ${L?`<clipPath id="corte"><circle cx="${L.x}" cy="${L.y}" r="${L.r}"/></clipPath><path class="guia" d="M${L.ox} ${L.oy}L${L.x} ${L.y}" stroke-width="${1.6*z}"/><circle cx="${L.ox}" cy="${L.oy}" r="${7*z}" class="guia" stroke-width="${2*z}"/><circle cx="${L.x}" cy="${L.y}" r="${L.r}" fill="#fff"/><g clip-path="url(#corte)"><use href="#s-mundo" fill="#c3d2e2" transform="translate(${L.x-L.ox*L.e} ${L.y-L.oy*L.e}) scale(${L.e})"/></g><circle cx="${L.x}" cy="${L.y}" r="${L.r}" class="guia" stroke-width="${2*z}"/>`:''}
+      ${al.map((x,i)=>{if(L?.dentro(x)){const [a,b]=L.pos(...punto(x.lon,x.lat));return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${L.x}" y="${b+(x.arriba?-18:32)*z}" text-anchor="middle" font-size="${17*z}">${esc(x.nombre)}</text></g>`}const [a,b]=punto(x.lon,x.lat),dy=x.id==='pais-vasco'?-8:x.id==='andalucia'?16:6;return `<g class="pin ${x.estado==='activo'?'act':'pot'}${i===activo?' on':''}" data-i="${i}"><circle cx="${a}" cy="${b}" r="${(i===activo?8:6)*z}" stroke-width="${3*z}"/><text x="${a+(x.id==='minas-gerais'?13:-12)*z}" y="${b+dy*z}" text-anchor="${x.id==='minas-gerais'?'start':'end'}" font-size="${17*z}">${esc(x.nombre)}</text></g>`}).join('')}`;
     document.querySelectorAll('.al').forEach((e,i)=>e.setAttribute('aria-pressed',i===activo));
     const x=al[activo];
     $('ficha').innerHTML=`<p class="tema">${esc(x.tema)}</p><p>${esc(x.texto)}</p>${x.puntos?.length?`<ul>${x.puntos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
@@ -448,7 +460,7 @@ const PARTES={
 function verPrograma(p,a){
   const d=p.datos;
   $('banco').innerHTML=`<div class="portada">${d.imagen?`<img data-archivo="${esc(d.imagen)}" alt="">`:''}<div><h1 tabindex="-1">${esc(p.nombre)}</h1><p>${esc(d.resumen)}</p></div></div>
-    ${migas(['Gobierno','gobierno'],[a.id==='ambiente'?'Ambiente':a.nombre,'area-'+a.id],[p.nombre])}
+    ${migas(['Gobierno','gobierno'],[a.datos.corto||a.nombre,'area-'+a.id],[p.nombre])}
     ${(d.secciones||[]).filter(s=>PARTES[s.tipo]).map(s=>`<section class="tramo t-${s.tipo}"><h2>${esc(s.titulo)}</h2>${PARTES[s.tipo](s)}</section>`).join('')}
     ${d.fuentes?.length?`<section class="tramo">${fuentes(d.fuentes)}</section>`:''}`;
 }
