@@ -113,7 +113,7 @@ a.salir{display:inline-flex;align-items:center;text-decoration:none}
 #banco .cabeza{justify-content:flex-start;gap:clamp(20px,4vw,56px)}
 #banco .cabeza h1{flex:0 1 620px;padding-left:clamp(20px,4vw,56px);border-left:1.5px solid #ffffff80}
 .marca,#banco .titulo .marca{display:block;width:100%}
-.marca.m-cultura,#banco .titulo .marca.m-cultura{width:min(100%,280px)}.area .marca.m-cultura{width:min(100%,190px);margin:-8px 0 -14px}
+.con-sello{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:24px clamp(28px,4vw,56px);align-items:center}.con-sello>svg{width:100%}
 .tramo{padding:clamp(28px,3.6vw,52px) clamp(16px,4vw,56px) 0}
 .tramo:last-child{padding-bottom:clamp(40px,5vw,72px)}
 .tramo h2{font-size:clamp(24px,2.2vw,30px);color:var(--azul);margin-bottom:20px}
@@ -201,8 +201,8 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 .salir{padding:0 12px;font-size:15px}
 .barra{flex-wrap:wrap}
 #banco .cabeza{flex-direction:column;align-items:flex-start}#banco .cabeza h1{flex:none;width:100%;padding:18px 0 0;border:0;border-top:1.5px solid #ffffff80}
-.lineas>div,.lineas dd,.mundo,.prosa,.tarjetas,.tarjetas.dos{grid-template-columns:minmax(0,1fr)}
-.unidad{grid-template-columns:minmax(0,1fr)}.unidad svg{max-width:210px}
+.con-sello,.lineas>div,.lineas dd,.mundo,.prosa,.tarjetas,.tarjetas.dos{grid-template-columns:minmax(0,1fr)}
+.con-sello>svg{max-width:210px}.unidad{grid-template-columns:minmax(0,1fr)}.unidad svg{max-width:210px}
 .pasos{grid-template-columns:minmax(0,1fr);gap:22px}.pasos li{padding:0 0 0 60px;min-height:42px}.pasos li:not(:last-child)::after{left:20px;right:auto;top:42px;bottom:-22px;border-top:0;border-left:2px solid var(--dorado)}
 #ficha{min-height:0}.portada{flex-direction:column;align-items:stretch;min-height:0}.portada img{position:static;height:210px}
 .barra .logo{width:min(560px,100%)}
@@ -220,7 +220,8 @@ h3{margin:0 0 6px;font-size:18px;line-height:1.3;color:var(--azul)}
 <g id="s-ambiente"><path fill="#fff" fill-rule="evenodd" d="@@ambiente@@"/></g>
 <g id="s-innovacion"><path fill="#fff" d="@@innovacion@@"/></g>
 <g id="s-turismo"><path fill="#fff" d="@@turismo@@"/></g>
-<g id="s-cultura"><circle cx="122.3" cy="64.5" r="64" fill="#d1ae5e"/><circle cx="126.1" cy="167.3" r="52.9" fill="#be1e39"/><circle cx="59.8" cy="120.6" r="59.1" fill="#80b4e2"/><path fill="#fff" fill-rule="evenodd" d="@@cultura_c@@"/><path fill="#fff" fill-rule="evenodd" d="@@cultura_t@@"/></g>
+<g id="s-cultura"><path fill="#fff" d="@@cultura@@"/></g>
+<symbol id="s-escultura" viewBox="0 0 495 221"><circle cx="122.3" cy="64.5" r="64" fill="#d1ae5e"/><circle cx="126.1" cy="167.3" r="52.9" fill="#be1e39"/><circle cx="59.8" cy="120.6" r="59.1" fill="#80b4e2"/><path fill="#fff" fill-rule="evenodd" d="@@cultura_c@@"/><path fill="#134e8d" fill-rule="evenodd" d="@@cultura_t@@"/></symbol>
 <symbol id="s-innova" viewBox="0 0 166 63.5"><path fill="#fff" fill-rule="evenodd" d="@@innova_b@@"/><path fill="#6892b5" fill-rule="evenodd" d="@@innova_a@@"/></symbol>
 <path id="s-mundo" d="@@mundo@@"/>
 <symbol id="s-flecha" viewBox="0 0 24 24"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -410,7 +411,7 @@ async function abrir(ruta,n,foco){
   firmar(caja);
   if(foco)caja.querySelector('h1').focus({preventScroll:true});
 }
-const LOGOS={ambiente:'0 0 298 52',innovacion:'0 0 298 52',turismo:'0 0 298 52',cultura:'0 0 495 221'};
+const LOGOS={ambiente:'0 0 298 52',innovacion:'0 0 298 52',turismo:'0 0 298 52',cultura:'0 0 298 52'};
 const marca=a=>LOGOS[a.datos.logo]?`<svg class="marca m-${a.datos.logo}" viewBox="${LOGOS[a.datos.logo]}" aria-hidden="true"><use href="#s-${a.datos.logo}"/></svg>`:`<b class="marca">${esc(a.nombre)}</b>`;
 function verGobierno(c){
   $('banco').innerHTML=`<div class="titulo f-gobierno"><h1 tabindex="-1">Gobierno de la Provincia de Córdoba</h1>${dibujo(BANCOS[0])}</div>
@@ -423,7 +424,7 @@ function verArea(a,c){
   const d=a.datos,progs=c.programas.filter(p=>p.area_id===a.id);
   $('banco').innerHTML=`<div class="titulo f-gobierno cabeza"><svg class="gob" viewBox="92 88 319 220" role="img" aria-label="Córdoba, Gobierno de la Provincia"><use href="#s-gobierno"/></svg><h1 tabindex="-1" aria-label="${esc(a.nombre)}">${marca(a)}</h1></div>
     ${migas(['Gobierno','gobierno'],[a.datos.corto||a.nombre])}
-    <section class="tramo prosa">${(d.descripcion||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
+    <section class="tramo${d.logo==='cultura'?' con-sello':''}">${d.logo==='cultura'?'<svg viewBox="0 0 495 221" role="img" aria-label="Córdoba es Cultura"><use href="#s-escultura"/></svg>':''}<div class="prosa">${(d.descripcion||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div></section>
     ${d.unidad?`<section class="tramo"><div class="unidad"><svg viewBox="0 0 166 63.5" role="img" aria-label="${esc(d.unidad.nombre)}"><use href="#s-innova"/></svg><div>${d.unidad.parrafos.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div></section>`:''}
     ${d.aliados?.length?`<section class="tramo aliados"><div class="ag"><img data-archivo="aliados-globales.png" width="560" height="202" alt="Aliados Globales Córdoba"><h2>${d.aliados.every(x=>x.estado==='activo')?'Aliados del área':'Aliados y socios potenciales del área'}</h2></div>
       <div class="mundo"><svg id="mapa" role="group" aria-label="Mapa de aliados"></svg><div class="panel"><div class="lista-al" role="group" aria-label="Elegí un aliado">${d.aliados.map((x,i)=>`<button type="button" class="al ${x.estado==='activo'?'act':'pot'}" data-i="${i}" aria-pressed="false"><i></i><span><b>${esc(x.nombre)}, ${esc(x.pais)}</b>${esc(x.etiqueta||(x.estado==='activo'?'Aliado con trabajo en curso':'Socio potencial'))}</span></button>`).join('')}</div><div id="ficha" aria-live="polite"></div></div></div></section>`:''}
